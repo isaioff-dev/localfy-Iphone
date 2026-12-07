@@ -1,0 +1,22 @@
+/* LocalFy Android · ajustes de pantalla real (sin ventana a escala ni zoom de PC) */
+html,body{height:100%;overscroll-behavior:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+#app{height:100dvh;width:100%}
+/* la fila que en PC ocupaba la barra de título ahora es la barra de estado del teléfono */
+#topbar{padding-top:0}
+#topbar::before{height:max(env(safe-area-inset-top,0px),24px)}
+#btnBack{margin-top:max(env(safe-area-inset-top,0px),24px)}
+#tabbar{padding-bottom:env(safe-area-inset-bottom,0px);height:calc(58px + env(safe-area-inset-bottom,0px))}
+#dropzone{display:none!important}
+.modal,.modal.wide{height:100dvh;max-height:100dvh;padding-top:calc(56px + env(safe-area-inset-top,0px))}
+.rp-hero{height:calc(100dvh - 34px)!important}
+/* el celular no tiene carpetas locales: se oculta lo que solo existe en PC */
+#btnAddFolder{display:none!important}
+img,.cover{-webkit-user-drag:none}
+
+/* FASE 9 · arranque: fondo gris-negro y la interfaz aparece con un desvanecido */
+html,body{background:#121212;transition:background-color .8s ease}
+html.lf-in,html.lf-in body{background:#000}
+#app{opacity:0;transition:opacity .8s ease}
+html.lf-in #app{opacity:1}
+@keyframes lfSafety{to{opacity:1}}
+html:not(.lf-in) #app{animation:lfSafety 0s 5s forwards}   /* si algo fallara, a los 5 s se muestra igual */

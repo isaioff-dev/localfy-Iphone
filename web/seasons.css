@@ -1,0 +1,62 @@
+/* LocalFy · Ambientación por temporada (ver seasons.js). Solo se aplica con body.season-on.
+   Se apaga en Ajustes → «Ambientación de temporada». Los detalles que caen también se ocultan con «Efectos visuales» apagado,
+   con la pantalla apagada (se pausan) y si el teléfono pide «reducir movimiento»; los colores se quedan. */
+
+/* ===== Capa de detalles que caen / suben / brillan ===== */
+#season-fx{position:fixed;inset:0;z-index:35;pointer-events:none;overflow:hidden;contain:strict}
+#season-fx .sp{position:absolute;left:var(--x);top:0;width:var(--s);height:var(--s);opacity:0;pointer-events:none;
+  background-repeat:no-repeat;background-position:center;background-size:contain;will-change:transform,opacity}
+#season-fx .sp.fall{animation:spFall var(--d) linear var(--dl) infinite}
+#season-fx .sp.rise{animation:spRise var(--d) linear var(--dl) infinite}
+#season-fx .sp.twinkle{top:var(--y);animation:spTwinkle var(--d) ease-in-out var(--dl) infinite}
+
+@keyframes spFall{
+  0%{transform:translate3d(0,-14vh,0) rotate(0);opacity:0}
+  8%{opacity:var(--o)}
+  50%{transform:translate3d(calc(var(--sw) * -.7),52vh,0) rotate(calc(var(--r) * .5))}
+  92%{opacity:var(--o)}
+  100%{transform:translate3d(var(--sw),114vh,0) rotate(var(--r));opacity:0}}
+@keyframes spRise{
+  0%{transform:translate3d(0,114vh,0) rotate(0);opacity:0}
+  10%{opacity:var(--o)}
+  50%{transform:translate3d(calc(var(--sw) * -.7),50vh,0) rotate(calc(var(--r) * .3))}
+  90%{opacity:var(--o)}
+  100%{transform:translate3d(var(--sw),-16vh,0) rotate(calc(var(--r) * .6));opacity:0}}
+@keyframes spTwinkle{
+  0%,100%{opacity:0;transform:scale(.35) rotate(0)}
+  50%{opacity:var(--o);transform:scale(1) rotate(calc(var(--r) * .15))}}
+
+/* ===== Cinta decorativa en el borde de arriba ===== */
+#season-strip{position:fixed;left:0;right:0;top:var(--sat,0px);height:3px;z-index:36;pointer-events:none;display:none;opacity:.95}
+body.season-on #season-strip{display:block}
+/* Navidad: luces de colores que se alternan */
+#season-strip.lights{height:20px;background:none!important;opacity:1}
+#season-strip.lights::before,#season-strip.lights::after{content:"";position:absolute;inset:0;background-repeat:repeat-x;background-size:144px 20px}
+#season-strip.lights::before{background-image:var(--la)}
+#season-strip.lights::after{background-image:var(--lb);animation:spBlink 1.6s ease-in-out infinite alternate}
+@keyframes spBlink{from{opacity:.25}to{opacity:1}}
+
+/* ===== Adorno en el logo (esquina del círculo de arriba a la izquierda) ===== */
+body.season-on .logo{position:relative;overflow:visible}
+body.season-on .logo::after{content:var(--s-emoji);position:absolute;top:-8px;right:-9px;font-size:15px;line-height:1;filter:drop-shadow(0 1px 2px rgba(0,0,0,.6))}
+
+/* ===== Colores que estaban fijos en verde: pasan al color de la temporada ===== */
+body.season-on .quick-item:active{box-shadow:inset 0 0 0 1px rgba(var(--s-rgb),.55),0 0 22px -6px rgba(var(--s-rgb),.6)}
+body.season-on .row.playing{background:linear-gradient(90deg,rgba(var(--s-rgb),.2),rgba(var(--s-rgb),.04) 60%,transparent)}
+body.season-on .row.playing .ttl{text-shadow:0 0 14px rgba(var(--s-rgb),.5)}
+body.season-on .btn.green{background:linear-gradient(145deg,var(--green2),var(--green));box-shadow:0 8px 22px -8px rgba(var(--s-rgb),.7)}
+body.season-on .chip.on,body.season-on #mchips button.on{background:linear-gradient(145deg,var(--green2),var(--green));box-shadow:0 4px 16px -6px rgba(var(--s-rgb),.8)}
+body.season-on .searchbox:focus-within{box-shadow:0 0 0 3px rgba(var(--s-rgb),.35),0 8px 22px -8px rgba(var(--s-rgb),.6)}
+body.season-on #player .seek .slider::-webkit-slider-runnable-track{box-shadow:0 0 8px -1px rgba(var(--s-rgb),.55)}
+body.season-on #tabbar button.on svg{filter:drop-shadow(0 0 6px rgba(var(--s-rgb),.55))}
+body.season-on #toast{background:#fff;box-shadow:0 12px 30px -8px rgba(0,0,0,.7),0 0 0 1px rgba(var(--s-rgb),.45)}
+body.season-on .nav-item.has-new::after{box-shadow:0 0 0 3px rgba(var(--s-rgb),.22)}
+body.season-on .welcome-box .big-logo{filter:drop-shadow(0 0 22px rgba(var(--s-rgb),.45))}
+
+/* ===== Cuándo NO se mueve nada ===== */
+body.fx-off #season-fx .sp{display:none}
+html.screen-off #season-fx .sp,html.screen-off #season-strip::after{animation-play-state:paused!important}
+@media (prefers-reduced-motion:reduce){
+  #season-fx .sp{display:none}
+  #season-strip.lights::after{animation:none;opacity:.6}
+}

@@ -1,0 +1,53 @@
+/* LocalFy · Efectos visuales. Solo usan transform/opacity y degradados (los resuelve la GPU, casi no gastan CPU).
+   Se apagan en Ajustes → «Efectos visuales» (body.fx-off), cuando la pantalla está apagada (html.screen-off)
+   y si el teléfono pide «reducir movimiento». */
+
+@keyframes fxAurora{0%{transform:translate3d(-6%,-4%,0) scale(1) rotate(0)}50%{transform:translate3d(5%,3%,0) scale(1.12) rotate(8deg)}100%{transform:translate3d(-3%,6%,0) scale(1.05) rotate(-6deg)}}
+@keyframes fxFloat{0%,100%{transform:translate3d(0,0,0) scale(1)}50%{transform:translate3d(0,-5px,0) scale(1.012)}}
+@keyframes fxDrift{0%{transform:scale(1.1) translate3d(0,0,0)}100%{transform:scale(1.22) translate3d(-2%,2%,0)}}
+@keyframes fxShine{0%{transform:translate3d(-130%,0,0) skewX(-18deg)}100%{transform:translate3d(260%,0,0) skewX(-18deg)}}
+@keyframes fxRise{from{opacity:0;transform:translate3d(0,10px,0) scale(.97)}to{opacity:1;transform:none}}
+
+/* ===== «En reproducción»: aurora con los colores de la canción detrás de todo ===== */
+body:not(.fx-off) #rightpanel .rp{position:relative;isolation:isolate;overflow:hidden}
+body:not(.fx-off) #rightpanel .rp::before{content:"";position:absolute;z-index:-1;inset:-25% -25% auto -25%;height:75%;pointer-events:none;
+  background:radial-gradient(45% 55% at 25% 35%,var(--hc,#1ed760),transparent 70%),radial-gradient(40% 50% at 78% 55%,color-mix(in srgb,var(--hc,#1ed760) 55%,#7a5cff),transparent 72%);
+  opacity:.5;will-change:transform}
+body.is-playing:not(.fx-off):not(.screen-off) #rightpanel .rp::before{animation:fxAurora 18s ease-in-out infinite alternate}
+html.screen-off *,html.screen-off *::before,html.screen-off *::after{animation-play-state:paused!important}
+
+/* ===== Portada que «flota» suave mientras suena ===== */
+body.is-playing:not(.fx-off) #rightpanel .rp-media:not(.has-video) .cover{animation:fxFloat 6s ease-in-out infinite}
+
+/* ===== Pantalla completa: el fondo se desplaza despacio ===== */
+body.is-playing:not(.fx-off) #fs .fs-bg{animation:fxDrift 26s ease-in-out infinite alternate;will-change:transform}
+#fs .fs-share{position:absolute;right:66px;top:8px;z-index:3;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;
+  background:rgba(0,0,0,.35);color:#fff;border:0;padding:0}
+#fs .fs-share svg{width:20px;height:20px;fill:currentColor}
+#fs .fs-share:active{transform:scale(.9)}
+@media (max-width:900px){#fs .fs-share{top:12px;width:44px;height:44px;right:70px}}
+
+/* ===== Línea de la letra que suena: entra con un destello ===== */
+body:not(.fx-off) .lyr-box p.cur,body:not(.fx-off) .fs-lyr p.cur{text-shadow:0 0 26px color-mix(in srgb,var(--hc,#1ed760) 70%,#fff),0 0 4px rgba(255,255,255,.25)}
+
+/* ===== Botones y tarjetas responden al tocar ===== */
+body:not(.fx-off) .btn,body:not(.fx-off) .chip,body:not(.fx-off) .tile,body:not(.fx-off) .row,body:not(.fx-off) .quick-item,body:not(.fx-off) .rp-card{transition:transform .18s cubic-bezier(.2,.8,.2,1),box-shadow .2s,background-color .2s}
+body:not(.fx-off) .btn:active,body:not(.fx-off) .chip:active{transform:scale(.95)}
+body:not(.fx-off) .tile:active{transform:scale(.965)}
+body:not(.fx-off) .quick-item:active{transform:scale(.97)}
+
+/* ===== Brillo que cruza el botón grande de reproducir al tocarlo ===== */
+body:not(.fx-off) .big-play{overflow:hidden}
+body:not(.fx-off) .big-play:active::before{content:"";position:absolute;top:0;bottom:0;left:0;width:45%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.55),transparent);animation:fxShine .5s ease-out}
+
+/* ===== Menús y ventanas aparecen con un pequeño salto ===== */
+body:not(.fx-off) .modal,body:not(.fx-off) .ctx{animation:fxRise .22s cubic-bezier(.2,.9,.3,1) both}
+
+/* ===== Portadas con un reflejo de luz ===== */
+body:not(.fx-off) .tile .cover::after,body:not(.fx-off) .hero .cover::after{content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;
+  background:linear-gradient(135deg,rgba(255,255,255,.14),transparent 38%,transparent 70%,rgba(0,0,0,.18))}
+body:not(.fx-off) .tile .cover,body:not(.fx-off) .hero .cover{position:relative}
+
+@media (prefers-reduced-motion:reduce){
+  #rightpanel .rp::before,#fs .fs-bg,#rightpanel .rp-media .cover{animation:none!important}
+}

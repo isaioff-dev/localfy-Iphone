@@ -1,0 +1,26 @@
+{
+  "name": "localfy-android",
+  "version": "2.0.0",
+  "private": true,
+  "description": "LocalFy para Android (Capacitor)",
+  "scripts": {
+    "build:web": "node scripts/build-web.mjs",
+    "build:pwa": "node scripts/build-pwa.mjs",
+    "sync": "npm run build:web && npx cap sync android"
+  },
+  "dependencies": {
+    "@capacitor/android": "^7.6.11",
+    "@capacitor/app": "^7.1.2",
+    "@capacitor/browser": "^7.0.5",
+    "@capacitor/cli": "^7.6.11",
+    "@capacitor/core": "^7.6.11",
+    "@capacitor/filesystem": "^7.1.9",
+    "@capacitor/splash-screen": "^7.0.5",
+    "@capacitor/status-bar": "^7.0.6"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2",
+    "music-metadata": "^13.0.5",
+    "scrypt-js": "^3.0.1"
+  }
+}

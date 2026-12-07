@@ -1,0 +1,19 @@
+/* Fase 3: buscador con filtros y perfiles de artista con iTunes */
+.sf-bar{padding:0 28px 6px}
+.sf-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px 12px}
+.sf-f{display:flex;flex-direction:column;gap:4px;min-width:0}
+.sf-f>span,.sf-l{font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--sub)}
+.sf-l{align-self:center;margin-right:4px}
+.field.sf{padding:9px 10px;font-size:13px;border-radius:6px}
+select.field.sf{appearance:none;cursor:pointer;background-image:linear-gradient(45deg,transparent 50%,#b3b3b3 50%),linear-gradient(135deg,#b3b3b3 50%,transparent 50%);background-position:calc(100% - 16px) 50%,calc(100% - 11px) 50%;background-size:5px 5px,5px 5px;background-repeat:no-repeat;padding-right:28px}
+select.field.sf option{background:#282828;color:#fff}
+.sf-foot{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:12px}
+.sf-foot .sortbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.year-head{font-size:15px;font-weight:800;color:var(--sub);margin:16px 0 4px;padding-left:12px;letter-spacing:.02em}
+.cat-note{color:var(--sub);font-size:13px;padding:14px 28px 0}
+.cat-sub{color:var(--sub);font-size:13px;margin:-4px 0 4px}
+.tile.nolib{cursor:default}
+@media (hover:hover){
+.tile.nolib:hover{background:transparent}}
+.tile.nolib .cover{opacity:.6;filter:grayscale(.35)}
+.tile .tnote{margin-top:6px;font-size:11px;font-weight:700;color:#9a9a9a;border:1px solid #3a3a3a;border-radius:10px;padding:2px 8px;display:inline-block}

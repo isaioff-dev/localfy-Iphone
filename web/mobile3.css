@@ -1,0 +1,32 @@
+/* LocalFy Android · v3 — fluidez y gestos (se carga al final, sobrescribe sin tocar los demás estilos) */
+:root{--sat:max(env(safe-area-inset-top,0px),var(--safe-area-inset-top,0px),24px);--sab:max(env(safe-area-inset-bottom,0px),var(--safe-area-inset-bottom,0px))}
+
+/* ===== 1. Barra de progreso de «En reproducción»: pulgar siempre visible y zona de toque de 32 px ===== */
+.mseek .slider{height:32px;touch-action:pan-y}
+.mseek .slider::-webkit-slider-runnable-track{height:4px}
+.mseek .slider::-webkit-slider-thumb{opacity:1;width:14px;height:14px;margin-top:-5px;transition:transform .12s}
+.mseek .slider:active::-webkit-slider-thumb{transform:scale(1.5)}
+.mseek .slider:active::-webkit-slider-runnable-track{background:linear-gradient(to right,var(--green) var(--pct),#4d4d4d var(--pct))}
+
+/* ===== 2. Zonas de toque de 48 dp (los dibujos se quedan igual de pequeños) ===== */
+.circle-btn,#btnBack,.icon-btn,.view-toggle,.fs-close{position:relative}
+.circle-btn::after,#btnBack::after,.icon-btn::after,.fs-close::after{content:"";position:absolute;inset:-6px}
+#mchips button{min-height:36px}
+.sortbar .chip{min-height:36px}
+
+/* ===== 3. Cambiar de pantalla debe sentirse inmediato ===== */
+/* antes: cada pestaña subía 18 px y cada fila entraba escalonada (hasta ~0.9 s hasta ver todo quieto). Ahora: un fundido corto. */
+.vin>*{animation:fade .16s ease-out both!important}
+.vin :is(.quick-item,.shelf>.tile,.grid>.tile,.row,.item){animation:none!important}
+#main{will-change:auto}
+
+/* ===== 4. Zona del seguro en «En reproducción», letra y menú (no quedan bajo la barra de estado) ===== */
+body.pnow #topbar{height:var(--sat)}
+#fs{top:var(--sat)}
+.rp-hero{height:calc(100dvh - var(--sat))!important}
+#fs .fs-close{top:12px;width:44px;height:44px}
+#tabbar{padding-bottom:var(--sab);height:calc(58px + var(--sab))}
+
+/* (Se quitaron los gestos: ya no hay reglas touch-action que bloqueen el deslizar con el dedo) */
+#main{overflow-x:hidden}
+.ctx .mi:active{background:rgba(255,255,255,.12)}

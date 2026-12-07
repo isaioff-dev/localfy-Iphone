@@ -1,0 +1,67 @@
+/* LocalFy Android · v2 — pensado para el dedo: botones siempre visibles, listas claras y menos trabajo para el teléfono */
+
+/* ===== Botones de cada canción: en el celular no existe «pasar el mouse», así que siempre se ven ===== */
+.like,.more{opacity:1!important;width:40px;height:44px}
+.like svg,.more svg{width:22px;height:22px}
+.like:not(.on){color:#8a8a8a}
+.like.on{color:var(--green)}
+.row .last{gap:0;margin-right:-8px}
+.row .last .dur{display:none}
+
+/* ===== Listas de canciones ===== */
+.row{margin:0 4px;padding:0 12px;min-height:60px;border-radius:8px;content-visibility:auto;contain-intrinsic-size:auto 60px}
+.row .tcell{gap:12px}
+.row .tcell .cover{width:48px;height:48px;border-radius:4px}
+.row .ttl{font-size:15.5px;font-weight:600;color:#fff}
+.row .art{font-size:13px;margin-top:3px}
+.row.playing .ttl{color:var(--green)}
+.row.playing{background:rgba(30,215,96,.08)}
+.row:active{background:rgba(255,255,255,.1)}
+
+/* ===== Encabezado de álbum / playlist / Me gusta ===== */
+.hero{align-items:stretch;text-align:left;gap:14px;padding:4px 20px 6px;min-height:0;
+  background:linear-gradient(180deg,color-mix(in srgb,var(--hc) 85%,#121212) 0,#121212 100%)}
+.hero .cover{align-self:center;width:min(62vw,250px)!important;height:auto!important;aspect-ratio:1;box-shadow:0 14px 30px rgba(0,0,0,.45)}
+.hero-info{width:100%}
+.hero-kind{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#d0d0d0;margin-bottom:4px}
+.hero-title{font-size:25px;line-height:1.15;font-weight:800;margin-bottom:6px;max-height:none;letter-spacing:-.01em}
+.hero-sub{justify-content:flex-start;font-size:13px;color:#c4c4c4;gap:5px}
+.hero-sub a{color:#fff}
+.actions{padding:4px 16px 10px;gap:2px;background:none}
+body[data-sub="1"] #mchips{display:none}
+.actions .act-btn{width:46px;height:46px}
+.actions .act-btn svg,.actions .act-btn.sm svg{width:26px;height:26px}
+.actions>button[title="Reproducción aleatoria"]{order:90;margin-left:auto}
+.actions .big-play{order:99;width:56px;height:56px;margin-left:6px}
+.actions .btn.ghost{order:5;margin-left:6px}
+.disc-head{padding:14px 16px 4px}
+
+/* ===== Álbumes ===== */
+.page-title{font-size:26px;padding:4px 16px 6px}
+.page-title.ptw{display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
+.page-title.ptw small{display:block;font-size:13px;font-weight:500;color:var(--sub);margin-top:2px}
+.view-toggle{width:44px;height:44px;display:grid;place-items:center;color:#fff;border-radius:50%;flex:none}
+.view-toggle svg{width:22px;height:22px}
+.view-toggle:active{background:rgba(255,255,255,.12)}
+.sortbar{flex-wrap:nowrap;overflow-x:auto;padding:4px 16px 14px;scrollbar-width:none}
+.sortbar .chip{flex:none;padding:8px 15px;font-size:13px;font-weight:600}
+.albums-page .section{padding-top:2px}
+.grid{gap:20px 12px}
+.tile .cover{box-shadow:none}
+.tile .tt{font-size:14px;font-weight:700;margin-top:8px}
+.tile .ts{font-size:12.5px;margin-top:2px}
+.tile .mini-play{display:none}
+.alist{display:flex;flex-direction:column;margin:0 -8px}
+.arow{display:flex;align-items:center;gap:12px;padding:8px;border-radius:8px;content-visibility:auto;contain-intrinsic-size:auto 72px}
+.arow .cover{width:60px;height:60px;border-radius:4px}
+.arow .meta{flex:1;min-width:0}
+.arow .t{font-size:15.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.arow .s{font-size:12.5px;color:var(--sub);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.arow:active{background:rgba(255,255,255,.1)}
+
+/* ===== Menos trabajo para el teléfono ===== */
+/* animar solo las primeras filas/tarjetas: animar cientos a la vez hacía lenta cada pantalla */
+.vin .row:nth-child(n+14),.vin .grid>.tile:nth-child(n+11),.vin .arow:nth-child(n+14){animation:none}
+.rp-media .cover{box-shadow:none}
+#fs .fs-bg{filter:blur(26px) saturate(1.3);transform:translateZ(0)}
+#main{will-change:scroll-position;overscroll-behavior:contain}

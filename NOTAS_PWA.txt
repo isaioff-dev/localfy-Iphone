@@ -1,0 +1,19 @@
+LocalFy PWA (iPhone) — notas
+FUNCIONA: biblioteca y streaming de Tigris, portadas, letras (LRCLIB), datos de Deezer (por el Worker proxy), amigos y chat (Firebase),
+  Wrapped, temporadas, ediciones, descargas sin internet (se guardan en IndexedDB de Safari).
+  Música con pantalla bloqueada: audioSession "playback", controles de Media Session (solo tras empezar a sonar), siguiente canción
+  precargada y cambiada en el mismo instante del 'ended', y un audio silencioso que mantiene viva la sesión en pausa.
+  Aviso «Toca Compartir → Añadir a pantalla de inicio» (solo Safari de iPhone y sin instalar; se puede cerrar y vuelve a los 7 días).
+NO FUNCIONA / OCULTO: canciones y canvas del teléfono, agregar carpetas, motor de audio nativo, ahorro de batería, avisos de mensajes
+  con la app cerrada, compartir por WhatsApp (nativo), «Mantener pantalla encendida».
+PENDIENTE — notificaciones push (no incluidas):
+  1) iOS 16.4+ solo permite Web Push en la PWA ya instalada, y el permiso se pide tras un toque del usuario.
+  2) Hay que añadir un handler 'push' al service worker y suscribir con la Push API usando claves VAPID.
+  3) Las suscripciones se guardarían en Firebase junto al usuario de amigos.
+  4) Hace falta un servidor (Worker de Cloudflare con Web Push) que envíe el aviso cuando llegue un mensaje; Firebase REST no lo dispara solo.
+  5) Reemplazaría al servicio Android de mensajes (que consulta Firebase con la app cerrada).
+PROBAR EN EL IPHONE: (1) instalar y abrir desde el ícono; (2) poner música, bloquear pantalla y comprobar controles y que pase a la
+  siguiente sin cortarse; (3) pausar 1-2 min con pantalla bloqueada y reanudar desde el bloqueo; (4) Ajustes → temporadas y su interruptor;
+  (5) descargar una canción y reproducirla sin internet; (6) letras y artistas (necesitan PROXY_URL).
+CLAVES: la build pública incluye las claves de Tigris (decisión del dueño). Con STRIP_KEYS=1 npm run build:pwa se quitan.
+Si cambias de dominio o ajustas el audio: KEEP_MAX_MIN en src/pwa/static/pwa-audio.js limita cuánto se mantiene viva la sesión en pausa.

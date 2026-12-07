@@ -1,0 +1,93 @@
+/* LocalFy – Amigos */
+.sc-page{padding:0 0 30px}
+.sc-head{padding:28px 28px 8px}
+.sc-head h1{font-size:30px;font-weight:800}
+.sc-head p{color:var(--sub);margin-top:6px;font-size:14px}
+.sc-card{background:var(--panel2);border-radius:12px;margin:18px 28px;padding:20px;max-width:560px;display:flex;flex-direction:column;gap:10px}
+.sc-card h3{font-size:16px}
+.sc-card p{color:var(--sub);font-size:13px;line-height:1.55}
+.sc-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:4px}
+.sc-err{color:#ff7b7b;font-size:13px;min-height:16px}
+.sc-hint{color:var(--dim);font-size:12px;line-height:1.5}
+.sc-link{align-self:flex-start;color:var(--sub);font-size:12px;text-decoration:underline;padding:2px 0}
+@media (hover:hover){
+.sc-link:hover{color:#fff}}
+.sc-wrap{display:grid;grid-template-columns:320px 1fr;gap:16px;padding:16px 16px 0;height:calc(100vh - 48px - 90px - 8px)}
+.sc-left,.sc-chat{background:var(--panel);border-radius:10px;min-height:0;display:flex;flex-direction:column}
+.sc-left{padding:14px 12px;gap:8px;overflow:hidden}
+.sc-me{display:flex;align-items:center;gap:10px;padding:2px 4px 8px}
+.meta{min-width:0;flex:1}
+.meta .t{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.meta .s{color:var(--sub);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+.meta .s.now{color:var(--green)}
+.sc-av{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:16px;flex:none;position:relative}
+.sc-av.on::after{content:"";position:absolute;right:-1px;bottom:-1px;width:11px;height:11px;border-radius:50%;background:var(--green);border:2px solid var(--panel)}
+.sc-share{margin-top:0;padding:8px 4px}
+.sc-warn{background:#3a2323;color:#ffb3b3;border-radius:8px;padding:8px 10px;font-size:12px;line-height:1.45}
+.sc-add{display:flex;gap:6px;align-items:center}
+.sc-add .field{padding:9px 10px;font-size:13px}
+.sc-sub{color:var(--sub);font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;padding:8px 4px 2px}
+.sc-list{flex:1;overflow:auto;display:flex;flex-direction:column;gap:2px}
+.sc-fr,.sc-req{display:flex;align-items:center;gap:10px;padding:8px;border-radius:8px;cursor:pointer}
+@media (hover:hover){
+.sc-fr:hover{background:var(--hover)}}
+.sc-fr.active{background:rgba(255,255,255,.14)}
+.sc-req{cursor:default;background:#1b1b1b}
+.icon-btn.ok{color:var(--green)}
+.sc-badge{background:var(--green);color:#000;font-weight:800;font-size:11px;border-radius:10px;min-width:20px;height:20px;padding:0 6px;display:grid;place-items:center}
+.sc-none{color:var(--sub);font-size:13px;line-height:1.5;padding:14px 8px}
+.sc-empty{margin:auto;text-align:center;color:var(--sub);display:flex;flex-direction:column;gap:8px;align-items:center}
+.sc-empty svg{width:56px;height:56px;opacity:.5}
+.sc-empty .sd{font-size:12px;color:var(--dim)}
+.sc-chead{display:flex;align-items:center;gap:12px;padding:12px 16px;border-bottom:1px solid var(--line)}
+.sc-msgs{flex:1;overflow:auto;padding:16px;display:flex;flex-direction:column;gap:6px;user-select:text}
+.sc-msg{display:flex}
+.sc-msg.mine{justify-content:flex-end}
+.sc-bub{max-width:72%;padding:8px 12px 6px;border-radius:14px;background:#262626;word-break:break-word}
+.sc-msg.mine .sc-bub{background:#1a5c36}
+.sc-txt{font-size:14px;line-height:1.45;white-space:pre-wrap}
+.sc-time{font-size:10px;color:rgba(255,255,255,.5);text-align:right;margin-top:3px}
+.sc-track{display:flex;align-items:center;gap:10px;background:rgba(0,0,0,.28);border-radius:10px;padding:8px;min-width:240px;cursor:pointer}
+@media (hover:hover){
+.sc-track:hover{background:rgba(0,0,0,.4)}}
+.sc-track .cover{width:46px;height:46px;flex:none;border-radius:6px;overflow:hidden}
+.sc-play{width:30px;height:30px;border-radius:50%;background:var(--green);color:#000;display:grid;place-items:center;flex:none}
+.sc-play svg{width:18px;height:18px}
+.sc-compose{display:flex;gap:8px;align-items:center;padding:12px 16px;border-top:1px solid var(--line)}
+.sc-compose .field{flex:1}
+.icon-btn.send{color:var(--green)}
+.sc-pick{max-height:340px;overflow:auto;margin-top:10px;display:flex;flex-direction:column;gap:2px}
+.sc-pickrow{display:flex;align-items:center;gap:10px;padding:6px 8px;border-radius:8px;text-align:left}
+@media (hover:hover){
+.sc-pickrow:hover{background:var(--hover)}}
+.sc-pickrow .cover{width:40px;height:40px;flex:none;border-radius:4px;overflow:hidden}
+.lyr-credit{color:var(--dim);font-size:11px;padding:14px 0 4px}
+.sc-av.img{overflow:hidden;background:#222}
+.sc-av img{width:100%;height:100%;object-fit:cover;border-radius:50%}
+.sc-meclick{display:flex;align-items:center;gap:10px;flex:1;min-width:0;cursor:pointer;border-radius:8px}
+@media (hover:hover){
+.sc-meclick:hover .t{text-decoration:underline}}
+/* Fase 2: cuenta */
+.sc-pass{position:relative}
+.sc-pass .field{padding-right:44px}
+.sc-eye{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:34px;height:34px;border-radius:50%;display:grid;place-items:center;color:var(--sub)}
+@media (hover:hover){
+.sc-eye:hover{color:#fff;background:var(--hover)}}
+.sc-eye svg{width:20px;height:20px}
+.sc-tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin-bottom:4px}
+.sc-tab{padding:8px 12px;color:var(--sub);font-weight:700;font-size:13px;border-bottom:2px solid transparent}
+@media (hover:hover){
+.sc-tab:hover{color:#fff}}
+.sc-tab.on{color:#fff;border-bottom-color:var(--green)}
+.sc-meter{font-size:12px;color:var(--dim);min-height:15px}
+.sc-meter.l1{color:#ff7b7b}.sc-meter.l2{color:#f5c542}.sc-meter.l3{color:var(--green)}
+.sc-ok{color:var(--green);font-size:13px;min-height:16px}
+.sc-code{font-family:"Cascadia Mono",Consolas,monospace;font-size:22px;letter-spacing:.08em;background:#1a1a1a;border-radius:8px;padding:16px;text-align:center;margin:12px 0;user-select:text}
+.sc-chk{display:flex;align-items:center;gap:8px;margin-top:14px;cursor:pointer}
+.sc-acct{display:flex;flex-direction:column;gap:8px}
+.sc-sec{font-weight:800;color:#fff;margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
+.sc-sec:first-child{margin-top:0;border-top:0;padding-top:0}
+.sc-sec.danger{color:#ff7b7b}
+.btn.sc-danger{border-color:#a33;color:#ff9a9a}
+@media (hover:hover){
+.btn.sc-danger:hover{border-color:#f55}}
