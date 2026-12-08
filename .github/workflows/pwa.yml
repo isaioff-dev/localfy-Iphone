@@ -27,6 +27,8 @@ jobs:
           if [ "$(ls -A /tmp/z | wc -l)" = "1" ] && [ -d "/tmp/z/$(ls -A /tmp/z)" ]; then D="/tmp/z/$(ls -A /tmp/z)"; fi
           rm -rf "$D/.github"
           cp -a "$D"/. .
+          # 'pwa/' ignoraba también src/pwa/: solo debe ignorar la carpeta de salida de la raíz
+          sed -i 's#^pwa/$#/pwa/#' .gitignore
           git rm -q "$Z"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
