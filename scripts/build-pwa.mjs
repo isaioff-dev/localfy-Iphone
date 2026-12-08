@@ -19,7 +19,11 @@ for (const f of ['b2-config.json', 'social-config.json']) {
   if (strip) for (const k of Object.keys(j)) if (/key|secret|token|pass/i.test(k)) { delete j[k]; removed.push(`${f}:${k}`); }
   writeFileSync(join('pwa', f), JSON.stringify(j, null, 2));
 }
-writeFileSync('pwa/pwa-config.js', `window.LF_PWA=${JSON.stringify({ proxy: String(process.env.PROXY_URL || '').trim() })};\n`);
+// Worker de streaming (Cloudflare): por él pasan también la lista de canciones, etiquetas, portadas y letras (Tigris no tiene CORS)
+let stream = String(process.env.STREAM_URL || '').trim();
+if (!stream) { try { stream = String(JSON.parse(readFileSync(join('config', 'b2-config.json'), 'utf8')).streamBase || '').trim(); } catch { /* sin config */ } }
+stream = stream.replace(/\/+$/, '');
+writeFileSync('pwa/pwa-config.js', `window.LF_PWA=${JSON.stringify({ proxy: String(process.env.PROXY_URL || '').trim(), stream })};\n`);
 
 // Puente para web: alias de esbuild (paquetes) + plugin (media.js y locals.js son rutas relativas)
 const swap = { name: 'pwa-swap', setup(b) {
@@ -80,4 +84,5 @@ rmSync('pwa/sw.template.js');
 console.log(`pwa/ listo (${files.length} archivos en caché)`);
 if (removed.length) console.log('Claves quitadas de la build → ' + removed.join(', '));
 else console.log('AVISO: la build pública INCLUYE las claves de Tigris (legibles por quien abra el enlace)');
+if (!stream) console.log('AVISO: sin streamBase (la lista de canciones fallará por CORS)');
 if (!process.env.PROXY_URL) console.log('AVISO: PROXY_URL vacío (Deezer y LRCLIB no funcionarán hasta definirlo)');

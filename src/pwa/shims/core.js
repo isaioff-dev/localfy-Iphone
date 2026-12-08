@@ -1,5 +1,6 @@
 // PWA: sustituto de @capacitor/core. CapacitorHttp → fetch; Deezer y LRCLIB pasan por el Worker proxy (CORS).
 import { urlFor } from './filesystem.js';
+import { viaStream } from './net.js';
 const b64 = (buf) => { const u = new Uint8Array(buf); let s = ''; for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000)); return btoa(s); };
 const proxyBase = () => { let l = ''; try { l = localStorage.getItem('lf_proxy') || ''; } catch { /* sin almacenamiento */ } return String((window.LF_PWA && window.LF_PWA.proxy) || l || '').replace(/\/+$/, ''); };
 function rewrite(url) {
@@ -15,12 +16,13 @@ export const CapacitorHttp = {
     const ctl = new AbortController();
     const t = setTimeout(() => ctl.abort(), o.readTimeout || o.connectTimeout || 15000);
     try {
+      const via = viaStream(o.url, o.headers);
       const headers = {};
-      for (const k in (o.headers || {})) if (!FORBIDDEN.test(k)) headers[k] = o.headers[k];
+      for (const k in (via.headers || {})) if (!FORBIDDEN.test(k)) headers[k] = via.headers[k];
       const method = String(o.method || 'GET').toUpperCase();
       const init = { method, headers, signal: ctl.signal, cache: 'no-store' };
       if (o.data !== undefined && method !== 'GET' && method !== 'HEAD') init.body = typeof o.data === 'string' ? o.data : JSON.stringify(o.data);
-      const r = await fetch(rewrite(o.url), init);
+      const r = await fetch(rewrite(via.url), init);
       const buf = await r.arrayBuffer();
       const h = {}; r.headers.forEach((v, k) => { h[k] = v; });
       return { status: r.status, headers: h, url: r.url, data: b64(buf) };

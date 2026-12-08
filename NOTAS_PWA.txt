@@ -17,3 +17,5 @@ PROBAR EN EL IPHONE: (1) instalar y abrir desde el ícono; (2) poner música, bl
   (5) descargar una canción y reproducirla sin internet; (6) letras y artistas (necesitan PROXY_URL).
 CLAVES: la build pública incluye las claves de Tigris (decisión del dueño). Con STRIP_KEYS=1 npm run build:pwa se quitan.
 Si cambias de dominio o ajustas el audio: KEEP_MAX_MIN en src/pwa/static/pwa-audio.js limita cuánto se mantiene viva la sesión en pausa.
+TIGRIS SIN CORS: en la PWA la lista de canciones, etiquetas, portadas, letras y descargas pasan por el Worker de streaming (streamBase de config/b2-config.json),
+  que las firma con sus propias claves (S3_KEY_ID, S3_SECRET, S3_BUCKET). Hay que desplegar worker-tigris.js en Cloudflare. STREAM_URL=... cambia el Worker al compilar.

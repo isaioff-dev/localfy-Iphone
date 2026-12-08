@@ -1,3 +1,4 @@
+import { viaStream } from './net.js';
 // PWA: sustituto de @capacitor/filesystem con IndexedDB (archivos = Blob). Solo se usa para portadas y descargas.
 export const Directory = { Data: 'DATA', Cache: 'CACHE', Documents: 'DOCUMENTS', External: 'EXTERNAL' };
 export const Encoding = { UTF8: 'utf8' };
@@ -55,7 +56,7 @@ export const Filesystem = {
   async deleteFile({ path }) { const k = norm(path); await run('readwrite', (s) => s.delete(k)); if (urls.has(k)) { URL.revokeObjectURL(urls.get(k)); urls.delete(k); } return {}; },
   async stat({ path }) { const k = norm(path); const b = await getBlob(k); if (!b) throw new Error('no existe'); return { type: 'file', size: b.size, mtime: Date.now(), ctime: Date.now(), uri: 'idb:' + k }; },
   async downloadFile({ url, headers, path }) {
-    const k = norm(path); const r = await fetch(url, { headers: headers || {} });
+    const k = norm(path); const via = viaStream(url, headers); const r = await fetch(via.url, { headers: via.headers || {} });
     if (!r.ok) throw new Error('HTTP ' + r.status);
     const b = new Blob([await r.blob()], { type: mimeOf(k) });
     await put(k, b); if (urls.has(k)) { URL.revokeObjectURL(urls.get(k)); urls.delete(k); }
