@@ -19,3 +19,5 @@ CLAVES: la build pública incluye las claves de Tigris (decisión del dueño). C
 Si cambias de dominio o ajustas el audio: KEEP_MAX_MIN en src/pwa/static/pwa-audio.js limita cuánto se mantiene viva la sesión en pausa.
 TIGRIS SIN CORS: en la PWA la lista de canciones, etiquetas, portadas, letras y descargas pasan por el Worker de streaming (streamBase de config/b2-config.json),
   que las firma con sus propias claves (S3_KEY_ID, S3_SECRET, S3_BUCKET). Hay que desplegar worker-tigris.js en Cloudflare. STREAM_URL=... cambia el Worker al compilar.
+SIN INTERNET: el service worker guarda también las configuraciones (b2-config.json, social-config.json, pwa-config.js) y las imágenes remotas vistas (fotos de artistas, avatares); sin red usa esas copias.
+  Sin internet la app no intenta leer Tigris (muestra la biblioteca guardada, sin avisos de error). Con versión nueva se recarga sola al abrirla (si suena música, en la próxima apertura).

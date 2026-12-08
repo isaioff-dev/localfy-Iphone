@@ -113,7 +113,10 @@ let scanning = false, pendingScan = false, lastScanAt = 0;
 const emitLibrary = (p) => { try { cb.library(p); } catch { /* la pantalla aún no está lista */ } };
 const emitProgress = (p) => { try { cb.progress(p); } catch { /* idem */ } };
 
-async function rescan() {
+// Solo en la PWA (la compilación de Android no define __LF_PWA__): sin internet no se intenta leer Tigris ni salen avisos de error
+const OFFLINE = () => typeof __LF_PWA__ !== 'undefined' && navigator.onLine === false;
+async function rescan(force) {
+  if (!force && OFFLINE()) { emitLibrary({ tracks: view(lastRaw), folders: [], partial: false, driveError: '' }); return; }
   if (scanning) { pendingScan = true; return; }
   scanning = true;
   lastScanAt = Date.now();
@@ -151,7 +154,7 @@ async function publicB2({ fast = false } = {}) {
 }
 // Lectura automática: al volver a la app (si pasaron 5 min) y cada 10 min mientras esté abierta
 function autoScan(minAge) {
-  if (scanning || !b2.enabled()) return;
+  if (scanning || !b2.enabled() || OFFLINE()) return;
   if (Date.now() - lastScanAt < minAge) return;
   rescan();
 }
@@ -240,7 +243,7 @@ const api = {
   },
   addFolders: async () => { toast('En el celular la música viene de tu Tigris.'); return []; },
   removeFolder: async () => [],
-  rescan: async () => { rescan(); return true; },
+  rescan: async () => { rescan(true); return true; },
   dropped: async () => ({ addedFolders: 0, tracks: [] }),
   launchFiles: async () => [],
   // FASE 9: canvas y canciones del teléfono (siempre locales)

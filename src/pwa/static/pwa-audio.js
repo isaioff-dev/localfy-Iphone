@@ -47,21 +47,35 @@
       if (old && old !== cur) URL.revokeObjectURL(old);
     }
   });
-  var lastCheck = 0, t0 = 0;
-  a.addEventListener('playing', function () { clearTimeout(t0); t0 = setTimeout(preload, 4000); });
-  a.addEventListener('timeupdate', function () {
-    var n = Date.now(); if (n - lastCheck < 5000) return; lastCheck = n;
-    if (isFinite(a.duration) && a.duration - a.currentTime < 40) preload();
-  });
+  // La precarga baja la canción siguiente ENTERA: si empezaba mientras la actual aún se estaba descargando, las dos competían por la red
+  // y la música se entrecortaba. Ahora solo arranca cuando la actual ya está completa en memoria o faltan menos de 40 s.
+  function bufEnd() { try { var b = a.buffered; return b.length ? b.end(b.length - 1) : 0; } catch (e) { return 0; } }
+  function maybePreload() {
+    var d = a.duration; if (!isFinite(d) || d <= 0 || a.paused) return;
+    if (bufEnd() >= d - 1 || d - a.currentTime < 40) preload();
+  }
+  var lastCheck = 0;
+  a.addEventListener('progress', function () { var n = Date.now(); if (n - lastCheck < 2000) return; lastCheck = n; maybePreload(); });
+  a.addEventListener('timeupdate', function () { var n = Date.now(); if (n - lastCheck < 2000) return; lastCheck = n; maybePreload(); });
+
+  // ----- 2b) Recuperar cortes: si el audio se queda esperando datos más de 7 s (red que parpadea, pantalla bloqueada), se reengancha donde iba -----
+  var stT = 0;
+  function recover() {
+    if (a.paused || a.ended || a.readyState >= 3 || navigator.onLine === false) return;
+    var t = a.currentTime, s = d.get.call(a); if (!s) return;
+    a.addEventListener('loadedmetadata', function () { try { a.currentTime = t; } catch (e) { /* ignorar */ } a.play().catch(function () { /* ignorar */ }); }, { once: true });
+    d.set.call(a, s);
+  }
+  a.addEventListener('waiting', function () { clearTimeout(stT); stT = setTimeout(recover, 7000); });
+  ['playing', 'canplay', 'pause', 'ended', 'emptied', 'seeking'].forEach(function (ev) { a.addEventListener(ev, function () { clearTimeout(stT); }); });
 
   // ----- 3) Mantener viva la sesión en pausa -----
   var sil = null, kt = 0;
   function silent() {
     if (sil) return sil;
-    var n = 4000, b = new Uint8Array(44 + n), v = new DataView(b.buffer), w = function (o, s) { for (var i = 0; i < s.length; i++) b[o + i] = s.charCodeAt(i); };
+    var SR = 44100, n = SR * 2, b = new Uint8Array(44 + n), v = new DataView(b.buffer), w = function (o, t) { for (var i = 0; i < t.length; i++) b[o + i] = t.charCodeAt(i); };
     w(0, 'RIFF'); v.setUint32(4, 36 + n, true); w(8, 'WAVEfmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
-    v.setUint32(24, 8000, true); v.setUint32(28, 8000, true); v.setUint16(32, 1, true); v.setUint16(34, 8, true); w(36, 'data'); v.setUint32(40, n, true);
-    for (var i = 0; i < n; i++) b[44 + i] = 128;
+    v.setUint32(24, SR, true); v.setUint32(28, SR * 2, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true); w(36, 'data'); v.setUint32(40, n, true);   // 1 s de silencio 16 bits (ceros)
     sil = new Audio(); sil.loop = true; sil.setAttribute('playsinline', ''); sil.src = URL.createObjectURL(new Blob([b], { type: 'audio/wav' }));
     return sil;
   }

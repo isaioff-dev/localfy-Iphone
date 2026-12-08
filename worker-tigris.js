@@ -28,6 +28,8 @@ async function signed(env, key, query) {
     headers: { 'x-amz-date': amz, 'x-amz-content-sha256': EMPTY, Authorization: `AWS4-HMAC-SHA256 Credential=${env.S3_KEY_ID}/${scope}, SignedHeaders=${sh}, Signature=${hex(await hmac(k, sts))}` }
   };
 }
+// Safari es estricto con el audio: necesita un Content-Type real y respuestas 206 con Accept-Ranges; si Tigris devuelve "octet-stream" se corrige por extensión
+const TYPES = { mp3: 'audio/mpeg', m4a: 'audio/mp4', m4b: 'audio/mp4', aac: 'audio/aac', flac: 'audio/flac', wav: 'audio/wav', ogg: 'audio/ogg', oga: 'audio/ogg', opus: 'audio/ogg', jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png', webp: 'image/webp', lrc: 'text/plain; charset=utf-8' };
 const cors = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'Range', 'Access-Control-Expose-Headers': 'Content-Range, Content-Length, Accept-Ranges' };
 export default {
   async fetch(req, env) {
@@ -50,6 +52,12 @@ export default {
       const r = await fetch(s.url, query ? { method: req.method, headers } : { method: req.method, headers, cf: { cacheEverything: true, cacheTtl: 86400 } });
       const h = new Headers(r.headers); for (const k2 in cors) h.set(k2, cors[k2]);
       h.set('Cache-Control', query ? 'no-store' : 'public, max-age=86400');
+      if (!query) {
+        h.set('Accept-Ranges', 'bytes');
+        h.delete('Content-Encoding');   // nunca recomprimir audio: cambiaría los tamaños y rompería los rangos
+        const ext = (key.split('.').pop() || '').toLowerCase(), ct = h.get('Content-Type') || '';
+        if (TYPES[ext] && (!ct || /octet-stream|binary/i.test(ct))) h.set('Content-Type', TYPES[ext]);
+      }
       return new Response(r.body, { status: r.status, headers: h });
     } catch (e) { return new Response('Error: ' + e.message, { status: 502, headers: cors }); }
   }

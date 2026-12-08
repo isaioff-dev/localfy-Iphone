@@ -31,7 +31,7 @@ const swap = { name: 'pwa-swap', setup(b) {
 } };
 await build({
   entryPoints: ['src/bridge/index.js'], bundle: true, format: 'iife', platform: 'browser', target: 'safari15',
-  minify: true, outfile: 'pwa/android-bridge.js', legalComments: 'none', plugins: [swap],
+  minify: true, outfile: 'pwa/android-bridge.js', legalComments: 'none', plugins: [swap], define: { __LF_PWA__: 'true' },
   alias: {
     '@capacitor/core': join(S, 'core.js'), '@capacitor/app': join(S, 'app.js'), '@capacitor/browser': join(S, 'browser.js'),
     '@capacitor/status-bar': join(S, 'status-bar.js'), '@capacitor/splash-screen': join(S, 'splash-screen.js'), '@capacitor/filesystem': join(S, 'filesystem.js')
@@ -41,6 +41,10 @@ await build({
 // app.js (solo la copia de pwa/): expone la URL de la siguiente canción para precargarla
 {
   const f = 'pwa/app.js'; let a = readFileSync(f, 'utf8');
+  // Portadas: en Safari "lazy" + decodificación asíncrona dejaba las fotos en blanco un instante cada vez que se repintaba la pantalla
+  const lazy = "loading: 'lazy', decoding: 'async', ";
+  if (!a.includes(lazy)) throw new Error('No se encontró la carga lazy de portadas en app.js');
+  a = a.replace(lazy, "");
   const anchor = 'function initMediaSession() {';
   if (!a.includes(anchor)) throw new Error('No se encontró initMediaSession en app.js');
   a = a.replace(anchor, `window.__lfNextUrl = function () {
@@ -52,6 +56,15 @@ await build({
   return fileUrl(t.path);
 };
 ` + anchor);
+  writeFileSync(f, a);
+}
+
+// fase11.js (copia de pwa/): sin decodificación asíncrona de imágenes (en iPhone provoca parpadeo de portadas)
+{
+  const f = 'pwa/fase11.js'; let a = readFileSync(f, 'utf8');
+  const n = a.split("decoding = 'async'").length - 1;
+  if (!n) throw new Error('No se encontró decoding async en fase11.js');
+  a = a.split("decoding = 'async'").join("decoding = 'auto'");
   writeFileSync(f, a);
 }
 

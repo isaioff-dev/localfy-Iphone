@@ -3,3 +3,36 @@ html, body { background: #121212; overscroll-behavior: none; -webkit-text-size-a
 #a2hs { position: fixed; left: 12px; right: 12px; bottom: calc(env(safe-area-inset-bottom, 0px) + 10px); z-index: 99999; display: flex; align-items: center; gap: 10px; padding: 12px 14px; border-radius: 14px; background: #2a2a2a; color: #fff; font: 600 14px/1.3 system-ui, -apple-system, sans-serif; box-shadow: 0 6px 24px rgba(0,0,0,.6); }
 #a2hs span { flex: 1; }
 #a2hs button { flex: none; width: 30px; height: 30px; border: 0; border-radius: 50%; background: #3d3d3d; color: #fff; font-size: 14px; }
+
+/* ===================== Estabilidad en iPhone (Safari/WebKit) =====================
+   Estos estilos solo existen en la PWA. Quitan lo que en Safari hace que letras, portadas y fondos parpadeen o desaparezcan:
+   capas de GPU de más, animaciones que se repiten en cada repintado y recortes de texto con degradado. */
+
+/* 1) Safari vacía el contenido de las filas/tarjetas fuera de pantalla y lo "repinta" al deslizar → letras y fotos que aparecen y desaparecen */
+html.pwa .row, html.pwa .arow, html.pwa .grid>.tile, html.pwa .lib-item { content-visibility: visible !important; contain-intrinsic-size: none !important; }
+
+/* 2) Las animaciones de entrada se repetían en cada repintado de la pantalla (parpadeo): sin ellas la pantalla cambia al instante */
+html.pwa .vin>*, html.pwa .vin :is(.quick-item,.shelf>.tile,.grid>.tile,.row,.item) { animation: none !important; }
+html.pwa .cover img { animation: none !important; opacity: 1 !important; }
+html.pwa .cover::before { animation: none !important; display: none !important; }   /* brillo "de carga" que cruzaba cada portada */
+html.pwa .hero .cover { animation: none !important; }
+
+/* 3) Capas fijas / animadas infinitas que saturan la memoria gráfica del iPhone (y hacen que WebKit suelte el contenido) */
+html.pwa #main::before { display: none !important; }                 /* luz ambiente "fixed" dentro de un scroll: parpadea en iOS */
+html.pwa #rightpanel .rp::before { display: none !important; }       /* aurora animada */
+html.pwa body.is-playing #rightpanel .rp-media:not(.has-video) .cover { animation: none !important; }
+html.pwa #fs .fs-bg { animation: none !important; will-change: auto !important; }
+html.pwa #season-fx { display: none !important; }                    /* copos/estrellas de temporada: 20 capas animadas encima de todo */
+html.pwa #season-strip.lights::after { animation: none !important; opacity: 1 !important; }
+html.pwa #player, html.pwa #rightpanel .rp-media .cover, html.pwa .tile:active, html.pwa .quick-item:active, html.pwa .row:active,
+html.pwa .like.on svg, html.pwa .sc-msg.new { will-change: auto !important; }
+
+/* 4) Texto con degradado recortado (background-clip:text): en iOS desaparece cuando la capa se repinta → color sólido */
+html.pwa .home-top h1, html.pwa .page-title { background: none !important; -webkit-background-clip: border-box !important; background-clip: border-box !important; color: #fff !important; -webkit-text-fill-color: #fff !important; }
+
+/* 5) Letras sincronizadas: sin desenfoque por línea (filter) combinado con máscara y transformaciones */
+html.pwa .lyr-box p, html.pwa .fs-lyr p { filter: none !important; }
+
+/* 6) Que Safari no vuelva a escalar el texto ni mueva la página al rebotar */
+html.pwa body { -webkit-font-smoothing: antialiased; -webkit-touch-callout: none; }
+html.pwa img { -webkit-user-drag: none; image-rendering: auto; }

@@ -49,5 +49,24 @@
     d.appendChild(s); d.appendChild(b); document.body.appendChild(d);
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', banner); else banner();
-  if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); });
+  if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
+    // Actualización: cuando una versión nueva toma el control, la app se recarga sola (si suena música, espera a la próxima apertura)
+    var hadCtl = !!navigator.serviceWorker.controller;
+    navigator.serviceWorker.addEventListener('controllerchange', function () {
+      if (!hadCtl) { hadCtl = true; return; }
+      var a = window.__lfAudio;
+      if (a && !a.paused) return;
+      location.reload();
+    });
+    addEventListener('load', function () {
+      navigator.serviceWorker.register('sw.js').then(function (reg) {
+        // La app instalada casi nunca se cierra del todo: se busca versión nueva cada vez que vuelve a primer plano (máx. 1 vez por hora)
+        var last = Date.now();
+        document.addEventListener('visibilitychange', function () {
+          if (document.hidden || navigator.onLine === false || Date.now() - last < 36e5) return;
+          last = Date.now(); try { reg.update(); } catch (e) { /* sin red */ }
+        });
+      }).catch(function () {});
+    });
+  }
 })();
