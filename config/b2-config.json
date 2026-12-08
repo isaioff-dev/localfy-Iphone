@@ -1,9 +1,9 @@
 {
-  "keyId": "tid_bcAO_IlQpRFVosXKGFPKbuzvFFQQpeEe_VNUEySTWHqRsgdlnu",
-  "applicationKey": "tsec_q9xBF__Vc7BbtLFtUK9voi77O_BXEg1vCsgVxaO2dzSnuo+OJLqap_PNqfuO+HT-JRUxAg",
+  "keyId": "pwa",
+  "applicationKey": "pwa",
   "bucket": "localfy",
   "prefix": "",
   "canvasPrefix": "",
-  "streamBase": "https://cloudflare-b2.isaioffff.workers.dev",
+  "streamBase": "https://localfy-iphone-stream.isaioffff.workers.dev",
   "shareBase": "https://localfy-enlaces.isaioffff.workers.dev"
 }
