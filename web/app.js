@@ -183,12 +183,12 @@ const debounce = (fn, ms) => { let t; return (...a) => { clearTimeout(t); t = se
 // ---------- Estado ----------
 const S = {
   folders: [], tracks: [], T: new Map(), temp: new Map(), albums: new Map(), artists: new Map(),
-  likes: [], playlists: [], recents: [], plays: {}, canvasTrack: {}, canvasAlbum: {}, lcvTrack: {}, lcvAlbum: {}, coverTrack: {}, coverAlbum: {}, coverArtist: {},
+  likes: [], playlists: [], recents: [], plays: {}, canvasTrack: {}, canvasAlbum: {}, lcvTrack: {}, lcvAlbum: {}, coverTrack: {}, coverAlbum: {}, coverArtist: {}, colorAlbum: {},
   log: [], logMeta: {}, firstSeen: {}, wrapped: {}, wrappedSeen: {}, logStart: 0, wrappedOwner: '',
   canvasEnabled: true, lrclib: true, deezer: true, volume: 0.8, muted: false, shuffle: false, repeat: 'off', panel: null,
   scan: null, loaded: false
 };
-const PERSIST = ['likes', 'playlists', 'recents', 'plays', 'log', 'logMeta', 'firstSeen', 'wrapped', 'wrappedSeen', 'logStart', 'wrappedOwner', 'canvasTrack', 'canvasAlbum', 'lcvTrack', 'lcvAlbum', 'canvasEnabled', 'lrclib', 'deezer', 'cs', 'csOwner', 'coverTrack', 'coverAlbum', 'coverArtist', 'streamMode', 'streamFor', 'volume', 'muted', 'shuffle', 'repeat', 'panel', 'albumsView', 'keepAwake', 'fx', 'msgNotif', 'season', 'seasonPick', 'lyrTr'];
+const PERSIST = ['likes', 'playlists', 'recents', 'plays', 'log', 'logMeta', 'firstSeen', 'wrapped', 'wrappedSeen', 'logStart', 'wrappedOwner', 'canvasTrack', 'canvasAlbum', 'lcvTrack', 'lcvAlbum', 'canvasEnabled', 'lrclib', 'deezer', 'cs', 'csOwner', 'coverTrack', 'coverAlbum', 'coverArtist', 'colorAlbum', 'streamMode', 'streamFor', 'volume', 'muted', 'shuffle', 'repeat', 'panel', 'albumsView', 'keepAwake', 'fx', 'msgNotif', 'season', 'seasonPick', 'lyrTr'];
 const saveKeys = debounce((keys) => { const patch = {}; for (const k of keys) patch[k] = S[k]; api.saveState(patch); }, 300);
 const pending = new Set();
 function save(...keys) { keys.forEach((k) => pending.add(k)); saveKeys([...pending]); setTimeout(() => pending.clear(), 400); if (keys.includes('playlists') && window.Profile) window.Profile.playlistsChanged(); if (window.CloudSync) window.CloudSync.changed(keys); }
@@ -263,6 +263,10 @@ function setLibrary(tracks, folders) {
   buildIndex();
 }
 
+// Color propio de un álbum (#rrggbb): el de la luz del álbum y el del reproductor. '' = el de la portada
+const HEX6 = /^#[0-9a-f]{6}$/i;
+function albumColorOf(key) { const c = S.colorAlbum && S.colorAlbum[key]; return typeof c === 'string' && HEX6.test(c) ? c.toLowerCase() : ''; }
+
 function buildIndex() {
   const albums = new Map(); const artists = new Map();
   for (const t of S.tracks) {
@@ -273,6 +277,9 @@ function buildIndex() {
     const cvT = parseCv(S.coverTrack[t.id]), cvA = parseCv(S.coverAlbum[ak]), cv = cvT || cvA;
     if (cv) { t.cover = cv.data; t.color = cv.color || t._cc; } else { t.cover = t._co; t.color = t._cc; }
     t._cv = cvT ? 'track' : cvA ? 'album' : '';
+    const baseColor = t.color;                                   // color «natural» (sin el color propio del álbum)
+    const caCol = albumColorOf(ak);
+    if (caCol) t.color = caCol;                                  // color elegido por ti para todo el álbum
     let al = albums.get(ak);
     if (!al) { al = { key: ak, name: t.album, albumArtist: t.albumArtist || '', artist: '', year: 0, tracks: [], cover: '', color: '', added: 0, artistSet: new Set() }; albums.set(ak, al); }
     al.tracks.push(t);
@@ -287,7 +294,7 @@ function buildIndex() {
     if (!ar) { ar = { key: rk, name: pa, tracks: [], albums: new Map(), cover: '', color: '' }; artists.set(rk, ar); }
     ar.tracks.push(t); ar.albums.set(ak, al);
     if (t.apic && !ar.pic) { ar.pic = t.apic; ar.picColor = t.apicc || ''; }       // foto real del artista (Deezer)
-    if (!ar.cover && t.cover && t._cv !== 'track') { ar.cover = t.cover; ar.color = t.color; }
+    if (!ar.cover && t.cover && t._cv !== 'track') { ar.cover = t.cover; ar.color = baseColor; }
     t.artistKey = rk;
   }
   // Foto del artista: tuya (si la cambiaste) > la de Deezer > la portada de sus álbumes
@@ -300,6 +307,7 @@ function buildIndex() {
   for (const al of albums.values()) {
     al.tracks.sort((a, b) => (a.disc - b.disc) || (a.track - b.track) || COL.compare(a.title, b.title));
     if (!al.cover) { const x = al.tracks.find((t) => t.cover); if (x) { al.cover = x.cover; al.color = x.color; } }
+    { const c = albumColorOf(al.key); if (c) al.color = c; }
     al.duration = al.tracks.reduce((s, t) => s + (t.duration || 0), 0);
     if (al.mixedAA) al.albumArtist = '';      // álbumes fusionados con distinto «artista del álbum»: se decide por los artistas de las canciones
     al.artist = al.albumArtist || (al.artistSet.size === 1 ? primaryArtist(al.tracks[0].artist) : 'Varios artistas');
@@ -392,6 +400,37 @@ function clearCover(scope, key) {
   delete coverMap(scope)[key];
   save('coverTrack', 'coverAlbum', 'coverArtist'); refreshCovers();
   toast(scope === 'artist' ? 'Se restauró la foto original del artista' : 'Se restauró la portada original');
+}
+// ---------- Color del álbum (la luz del álbum y el color del reproductor) ----------
+const COLOR_PRESETS = ['#1db954', '#e22134', '#ff6437', '#f5a623', '#f2d531', '#7ed321', '#0d9488', '#1e90ff', '#3b5bdb', '#7c3aed', '#c026d3', '#ec4899', '#8d6e63', '#64748b'];
+function setAlbumColor(key, hex) {
+  if (!HEX6.test(hex || '')) return;
+  S.colorAlbum = S.colorAlbum || {};
+  S.colorAlbum[key] = hex.toLowerCase();
+  save('colorAlbum'); refreshCovers();
+  toast('Color del álbum cambiado');
+}
+function clearAlbumColor(key) {
+  if (S.colorAlbum) delete S.colorAlbum[key];
+  save('colorAlbum'); refreshCovers();
+  toast('Se restauró el color de la portada');
+}
+function changeAlbumColor(key) {
+  const al = S.albums.get(key);
+  const start = albumColorOf(key) || (al && HEX6.test(al.color || '') ? al.color : '') || '#1db954';
+  let cur = start.toLowerCase();
+  const prev = h('div', { class: 'ac-prev' }, h('div', { class: 'ac-prev-t' }, al ? al.name : 'Álbum'), h('div', { class: 'ac-prev-s' }, 'Así se verá la luz del álbum y el reproductor'));
+  const paint = () => { prev.style.setProperty('--hc', vivid(cur) || cur); sw.forEach((b) => b.classList.toggle('on', b.dataset.c === cur)); };
+  const pick = h('input', { type: 'color', class: 'ac-pick', value: cur, title: 'Elegir otro color' });
+  const sw = COLOR_PRESETS.map((c) => h('button', { type: 'button', class: 'ac-sw', 'data-c': c, style: { background: c }, title: c, onClick: () => { cur = c; pick.value = c; paint(); } }));
+  pick.addEventListener('input', () => { cur = pick.value.toLowerCase(); paint(); });
+  const body = h('div', { class: 'ac' }, prev, h('div', { class: 'ac-grid' }, sw, pick),
+    h('div', { class: 'ed-note', style: { margin: '10px 0 0' } }, 'Cambia el color de la luz del álbum y el del reproductor cuando suena una canción de este álbum. Se guarda en tu cuenta.'));
+  const actions = [{ label: 'Cancelar' }];
+  if (S.colorAlbum && S.colorAlbum[key]) actions.push({ label: 'Color de la portada', onClick: () => clearAlbumColor(key) });
+  actions.push({ label: 'Guardar', primary: true, onClick: () => setAlbumColor(key, cur) });
+  openModal({ title: 'Color del álbum', body, actions });
+  paint();
 }
 
 // ============================================================
@@ -639,6 +678,7 @@ function openEditTrack(t) {
       h('div', { class: 'ed-l', style: { marginBottom: '2px' } }, 'Portada'),
       h('button', { class: 'btn ghost sm', type: 'button', onClick: async () => { if (await changeCover('track', t.id)) paintCv(); } }, 'Cambiar portada de esta canción'),
       h('button', { class: 'btn ghost sm', type: 'button', onClick: async () => { if (await changeCover('album', t.albumKey)) paintCv(); } }, 'Cambiar portada de todo el álbum'),
+      h('button', { class: 'btn ghost sm', type: 'button', onClick: () => changeAlbumColor(t.albumKey) }, 'Cambiar color del álbum'),
       (S.coverTrack[t.id] || S.coverAlbum[t.albumKey]) ? h('button', { class: 'btn ghost sm', type: 'button', onClick: () => { clearCover('track', t.id); clearCover('album', t.albumKey); paintCv(); } }, 'Quitar portadas personalizadas') : null,
       h('div', { class: 'ed-note', style: { margin: '2px 0 0' } }, 'Se aplica al momento y se guarda en tu cuenta (se ve en todos tus aparatos, no en los de tus amigos).'));
     const big = coverEl(t.cover, 'ed-cv', t.album); big.style.width = big.style.height = '96px';
@@ -849,6 +889,8 @@ function collectionMenu(e, tracks, { album, playlist, liked, artist, auto } = {}
   if (album) {
     items.push({ sep: true }, { label: 'Cambiar portada del álbum…', icon: 'edit', onClick: () => changeCover('album', album.key) });
     if (S.coverAlbum[album.key]) items.push({ label: 'Quitar portada personalizada del álbum', icon: 'close', onClick: () => clearCover('album', album.key) });
+    items.push({ label: 'Cambiar color del álbum…', icon: 'edit', onClick: () => changeAlbumColor(album.key) });
+    if (albumColorOf(album.key)) items.push({ label: 'Quitar color personalizado del álbum', icon: 'close', onClick: () => clearAlbumColor(album.key) });
     items.push({ sep: true }, { label: 'Escribir ruta de canvas (Tigris) para el álbum…', icon: 'video', onClick: () => assignCanvasLink('album', album.tracks[0]) }, { label: 'Canvas del teléfono para todo el álbum (solo local)…', icon: 'video', onClick: () => assignCanvas('album', album.tracks[0]) });
     if (S.canvasAlbum[album.key] || S.lcvAlbum[album.key]) items.push({ label: 'Quitar canvas del álbum', icon: 'close', onClick: () => clearCanvas(album.tracks[0]) });
   }
@@ -880,6 +922,8 @@ function trackMenu(x, y, t, opts = {}) {
     { label: 'Cambiar portada del álbum…', icon: 'edit', onClick: () => changeCover('album', t.albumKey) },
     S.coverTrack[t.id] ? { label: 'Quitar portada personalizada de la canción', icon: 'close', onClick: () => clearCover('track', t.id) } : null,
     S.coverAlbum[t.albumKey] ? { label: 'Quitar portada personalizada del álbum', icon: 'close', onClick: () => clearCover('album', t.albumKey) } : null,
+    { label: 'Cambiar color del álbum…', icon: 'edit', onClick: () => changeAlbumColor(t.albumKey) },
+    albumColorOf(t.albumKey) ? { label: 'Quitar color personalizado del álbum', icon: 'close', onClick: () => clearAlbumColor(t.albumKey) } : null,
     { sep: true },
     { label: 'Escribir ruta de canvas (Tigris) para esta canción…', icon: 'video', onClick: () => assignCanvasLink('track', t) },
     { label: 'Escribir ruta de canvas (Tigris) para todo el álbum…', icon: 'video', onClick: () => assignCanvasLink('album', t) },

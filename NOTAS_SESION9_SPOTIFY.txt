@@ -1,0 +1,17 @@
+LocalFy · Sesión 9 — más Spotify, botón atrás de Android (sin gestos)
+=====================================================================
+1) BOTÓN ATRÁS DE ANDROID
+   - Ahora SIEMPRE vuelve a la pantalla anterior (antes, en las pestañas, el botón ← está oculto y la app se minimizaba).
+   - Orden: menú ⋯ → letra grande → ventana → En reproducción/cola → biblioteca → chat abierto → pantalla anterior.
+   - Estando en Inicio sin nada atrás: aviso «Da atrás otra vez si quieres cerrar la app». Si lo das de nuevo en 2 s, se cierra.
+   - Código: src/bridge/index.js (backButton) + window.__lfBack en web/spotify.js.
+2) BUSCAR → «EXPLORAR TODO»: baldosas de colores con los géneros de tu biblioteca (con una portada inclinada, como Spotify).
+   Tocar una abre la búsqueda filtrada por ese género. Si no hay géneros guardados, muestra «Tus artistas».
+3) BARRA FIJA AL BAJAR en álbum / playlist / artista: aparece el título y un botón verde de reproducir (no es un gesto, solo sigue el scroll).
+Archivos nuevos: web/spotify.js, web/spotify.css (enlazados en index.html). iPhone: lo mismo, salvo el botón atrás (el iPhone no lo tiene).
+A PROBAR (no se pudo compilar ni probar en teléfono): compilar con GitHub Actions; en Inicio dar atrás 2 veces; entrar a un álbum → atrás.
+
+4) COLOR DEL ÁLBUM (nuevo): menú ⋯ del álbum (o clic derecho / ⋯ de una canción) → «Cambiar color del álbum…».
+   Cambia la luz del álbum (degradado de arriba) y el color del reproductor / «En reproducción» / barra del móvil para todas sus canciones.
+   «Color de la portada» en el diálogo (o «Quitar color personalizado del álbum») vuelve al color automático. Se sincroniza con tu cuenta (S.colorAlbum).
+   Código: web/app.js (albumColorOf, changeAlbumColor), web/cloudsync.js, web/mobile.js, src/bridge/social.js (SYNC_COLS).

@@ -7,3 +7,8 @@ WRAPPED V2 (cambia solo web/wrapped.js y web/wrapped.css; hay una copia para iPh
 - Interactivo: onda + vibración al tocar, el centro ya no pausa (se pausa manteniendo o con el botón).
 
 PREMIUM (nuevo): web/premium.css + web/premium.js, enlazados al final de index.html. Tipografía Plus Jakarta, curvas de movimiento suaves, feedback al tocar, botón verde en tarjetas, héroes con degradado que se funde, mini-reproductor y barra inferior de vidrio, avisos y menús con animación, vibración suave en Android. Para quitarlo: borra las 2 líneas de premium en index.html.
+
+WRAPPED V3 (port fiel de Wrapped_2026.html): ahora el Wrapped de la app es el mismo diseño del HTML, escena por escena:
+Apertura (portadas sueltas y separadas) → Ranking de géneros (barras) → Canción #1 → Minutos (mancha tornasolada) → Edad musical → Artistas top con sobre de cartas → Canciones top → Playlists top → Estado sonoro (binoculares) → Resumen en 4 portadas → Tarjeta final. Tipografías Bricolage Grotesque y Figtree (web/fonts).
+Colores: negro apagado; con 1-2 álbumes en tu top, toma el color del álbum. Las escenas sin datos (edad, playlists) se omiten solas.
+Cambian: web/wrapped.js, web/wrapped.css, web/fonts/*. Si algo falla al construir, la app vuelve sola al Wrapped anterior.

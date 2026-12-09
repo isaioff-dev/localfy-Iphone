@@ -728,7 +728,7 @@ export function createSocial({ getConfig, getSession, setSession, onEvent }) {
   // usersync/<usuario>/{likes,playlists,recents,plays,canvasTrack,canvasAlbum,coverTrack,coverAlbum}/<clave> = { v: valor, t: hora }  (t negativa = borrado)
   // usersync/<usuario>/ts = hora del servidor del último cambio (los demás aparatos lo consultan para saber si deben bajar datos)
   // Solo cuenta quien tiene la sesión iniciada con esa cuenta; el nombre de usuario sale siempre de la sesión, nunca del mensaje.
-  const SYNC_COLS = new Set(['likes', 'playlists', 'recents', 'plays', 'canvasTrack', 'canvasAlbum', 'coverTrack', 'coverAlbum', 'coverArtist']);
+  const SYNC_COLS = new Set(['likes', 'playlists', 'recents', 'plays', 'canvasTrack', 'canvasAlbum', 'coverTrack', 'coverAlbum', 'coverArtist', 'colorAlbum']);
   const SYNC_KEY = /^[^.$#\[\]\/\u0000-\u001f]{1,400}$/;
   async function syncTs() {
     if (!me) throw new Error('Inicia sesión primero.');

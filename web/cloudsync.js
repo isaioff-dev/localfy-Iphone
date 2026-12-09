@@ -85,6 +85,12 @@
       norm: (v) => (validCover(v) ? v : ''),
       apply: (o) => { S.coverAlbum = o; }
     },
+    colorAlbum: {
+      keys: ['colorAlbum'],
+      read: () => { const o = {}; for (const k of Object.keys(S.colorAlbum || {})) if (/^#[0-9a-f]{6}$/i.test(S.colorAlbum[k])) o[k] = S.colorAlbum[k]; return o; },
+      norm: (v) => (typeof v === 'string' && /^#[0-9a-f]{6}$/i.test(v) ? v.toLowerCase() : ''),
+      apply: (o) => { S.colorAlbum = o; }
+    },
     coverArtist: {
       keys: ['coverArtist'],
       read: () => { const o = {}; for (const k of Object.keys(S.coverArtist || {})) if (validCover(S.coverArtist[k])) o[k] = S.coverArtist[k]; return o; },
@@ -201,7 +207,7 @@
   }
 
   function wipeLocal() {
-    S.likes = []; S.likeSet = new Set(); S.playlists = []; S.recents = []; S.plays = {}; S.canvasTrack = {}; S.canvasAlbum = {}; S.coverTrack = {}; S.coverAlbum = {}; S.coverArtist = {};
+    S.likes = []; S.likeSet = new Set(); S.playlists = []; S.recents = []; S.plays = {}; S.canvasTrack = {}; S.canvasAlbum = {}; S.coverTrack = {}; S.coverAlbum = {}; S.coverArtist = {}; S.colorAlbum = {};
     S.cs = { c: {} };
   }
   function repaint(covers) {
@@ -228,7 +234,7 @@
       const stale = !C.ok || force || ts !== C.ts || Date.now() - C.lastFull > FULL_PULL_MS;
       if (stale) {
         const all = unw(await api.socialSyncAll()) || {};
-        for (const n of NAMES) if (pull(n, all[n])) { changedHere = true; if (n === 'coverTrack' || n === 'coverAlbum') coversChanged = true; }
+        for (const n of NAMES) if (pull(n, all[n])) { changedHere = true; if (n === 'coverTrack' || n === 'coverAlbum' || n === 'colorAlbum') coversChanged = true; }
         C.ts = typeof all.ts === 'number' ? all.ts : ts;
         C.lastFull = Date.now(); C.ok = true;
       }

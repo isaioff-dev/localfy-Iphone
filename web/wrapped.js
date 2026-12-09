@@ -491,11 +491,13 @@
     const seen = new Set(), cols = [];
     const ids = [raw.topSong && raw.topSong.id].concat(raw.coverIds || [], raw.albumTop && raw.albumTop.tid ? [raw.albumTop.tid] : []);
     for (const id of ids) { const t = id && getTrack(id); const u = trackUrl(t); if (!t || !u || seen.has(u)) continue; seen.add(u); if (/^#[0-9a-f]{6}$/i.test(t.color || '')) cols.push(t.color); }
-    if (cols.length && seen.size < 3) {
+    const tn = cols.length && seen.size < 3;
+    if (tn) {
       const t0 = mixc(cols[0], '#555555', 0.25);
       PAL.base = mixc(t0, '#000000', 0.86); PAL.mid = mixc(t0, '#000000', 0.68); PAL.deep = mixc(t0, '#000000', 0.78);
       PAL.ac = mixc(t0, '#ffffff', 0.72); PAL.ac2 = mixc(t0, '#ffffff', 0.45);
     } else Object.assign(PAL, { base: '#16131a', mid: '#241e2b', deep: '#1c1722', ac: '#d6cfe0', ac2: '#a9a1b8' });
+    PAL.iri = tn ? `conic-gradient(${[mixc(PAL.mid, '#000000', 0.3), PAL.mid, mixc(PAL.mid, '#ffffff', 0.12), mixc(PAL.deep, '#000000', 0.2), mixc(PAL.mid, '#000000', 0.3)].join(',')})` : 'conic-gradient(#2a2530,#3b3542,#1f1b26,#4a4254,#2a2530)';
     PAL.e1 = mixc(PAL.mid, '#8a7a5a', 0.22); PAL.e2 = mixc(PAL.mid, '#8a7a5a', 0.34); PAL.e3 = mixc(PAL.base, '#8a7a5a', 0.2);
     PAL.grad = `linear-gradient(to bottom,${[PAL.base, PAL.mid, PAL.deep, PAL.mid, PAL.base].join(',')})`;
     GRAD_STOPS = [PAL.base, PAL.mid, PAL.deep, PAL.mid, PAL.base];
@@ -1003,9 +1005,359 @@
     } };
   }
 
+
+  // ======= Wrapped: port fiel de Wrapped_2026.html (11 escenas), con datos reales y colores del álbum / negro apagado =======
+  function buildRefStage(stage, d, raw) {
+    const Wd = 720, Hd = 1280, el = mk;
+    const root = mk('div', '', stage, 'position:absolute;inset:0'); root.id = 'wr-ref';
+    root.style.setProperty('--wr-iri', PAL.iri);
+    [['--wr-mid', PAL.mid], ['--wr-deep', PAL.deep], ['--wr-ac2', PAL.ac2], ['--wr-base', PAL.base]].forEach(([k, v]) => root.style.setProperty(k, v));
+    const SE = {}; for (let i = 1; i <= 11; i++) { SE['s' + i] = mk('div', 'scene', root); SE['s' + i].id = 's' + i; }
+    const $ = (id) => SE[id];
+    const g1 = raw.genreRank && raw.genreRank[0] && raw.genreRank[0].name !== 'Sin género' ? raw.genreRank[0].name : '';
+    const artists = d.artists5 && d.artists5.length ? d.artists5 : [{ t: d.artist.name, cover: d.artist.cover, play: d.artist.playId }];
+    const CONFIG = {
+      year: d.head, genresTitle: d.title, ranking: d.rank.map((r) => r.name), songTitle: d.songTitle, songName: raw.topSong.title, songArtist: d.songArtist, brand: 'LOCALFY',
+      minutes: raw.minutes, cmp: d.cmp, favGenre: g1 || d.artist.name, genreLabel: g1 ? 'Género top' : 'Artista top',
+      topSongs: d.songs.map((x) => ({ n: x.title, a: x.artist, img: x.cover })),
+      topArtists: artists.map((a) => ({ n: a.t, img: a.cover })),
+      ageYear: d.age ? d.age.year : '', listeningAge: d.age ? d.age.age : 0, topPlaylists: d.playlists.map((p) => ({ n: p.t, img: p.cover })),
+      soundStatus: d.state.name, stateDesc: d.state.desc || '',
+      l3: d.quad[2].k === 'ÁLBUM #1' ? 'Álbum top' : 'Top', l4: d.quad[3].k === 'PLAYLIST #1' ? 'Playlist top' : 'Género top',
+      topSummary: {
+        artist: { n: d.quad[0].n, note: `${nf(raw.topArtist.minutes)} min`, img: d.quad[0].cover },
+        song: { n: d.quad[1].n, note: `${nf(raw.topSong.plays)} reproducciones`, img: d.quad[1].cover },
+        podcast: { n: d.quad[2].n, note: raw.albumTop && raw.albumTop.minutes ? `${nf(raw.albumTop.minutes)} min` : '', img: d.quad[2].cover },
+        album: { n: d.quad[3].n, note: (raw.playlistRank && raw.playlistRank[0]) ? `${nf(raw.playlistRank[0].minutes)} min` : '', img: d.quad[3].cover }
+      }
+    };
+    const IMGS = d.faces.slice(0, 4); while (IMGS.length < 4) IMGS.push(d.songCover);
+
+/* ===== Escena 1 (portadas separadas) ===== */
+const s1=$('s1');
+const bg1=makeGrad(s1,Hd);
+const pool1=d.coverPool&&d.coverPool.length?d.coverPool:IMGS, SZ=190, tiles=[];
+for(let i=0;i<12;i++){
+  const col=i%3,row=Math.floor(i/3);
+  const t1=mk('div','wr-tile',s1,`left:${30+col*(SZ+45)}px;top:${120+row*280+(col===1?70:0)}px;width:${SZ}px;height:${SZ}px`);
+  t1.dataset.tile=i; const im=mk('img','',t1); im.src=pool1[(i*5+col)%pool1.length]; im.alt=''; im.draggable=false;
+  tiles.push({el:t1,col,row,rot:(i%2?1:-1)*(3+(i%4)),bump:0});
+}
+W.tiles=tiles;
+const circle1=el('div','',s1); circle1.id='circle1';
+const cg=makeGrad(circle1,Hd);
+const card=el('div','',s1); card.id='card';
+const cardT=el('h1','',card); cardT.innerHTML=CONFIG.year+'<br>Wrapped';
+if(String(CONFIG.year).length>6) cardT.style.fontSize='76px';
+function renderS1(f){
+  updGrad(bg1,f);
+  tiles.forEach((o,i)=>{
+    const lf=f-7*i;
+    if(lf<0){o.el.style.display='none';return;}
+    o.el.style.display='';
+    const p=spring(lf,{damping:12,stiffness:120}),cp=clamp(p,0,1);
+    const bt=(performance.now()-o.bump)/1000,bump=bt<1.2?Math.exp(-bt*4)*Math.sin(bt*18)*0.12:0;
+    const fy=Math.sin((f+i*13)/28)*9,px=(W.mx||0)*(10+o.col*6),py=(W.my||0)*(10+o.row*4);
+    o.el.style.opacity=clamp(p*1.4,0,1);
+    o.el.style.transform=`translate(${px}px,${fy+py+interp(p,[0,1],[160,0],false)}px) rotate(${o.rot*(1.6-0.6*cp)+bump*40}deg) scale(${interp(p,[0,1],[0.3,1],false)+bump})`;
+  });
+  const lf1=f-120;
+  if(lf1<0){circle1.style.display='none';}else{
+    circle1.style.display='';
+    const p=spring(lf1,{mass:4,damping:1000});
+    circle1.style.transform=`scale(${p})`; circle1.style.opacity=clamp(p,0,1);
+    updGrad(cg,lf1);
+  }
+  const lf2=f-160;
+  if(lf2<0){card.style.display='none';}else{
+    card.style.display='flex';
+    const p=spring(lf2,{damping:200}),tp=spring(lf2-15,{damping:200});
+    card.style.transform=`scale(${interp(p,[0,1],[0.7,1])})`;
+    card.style.opacity=clamp(p,0,1);
+    cardT.style.opacity=clamp(tp,0,1);
+  }
+}
+/* ===== Escena 2 ===== */
+const s2=$('s2');
+const g2=el('div','abs',s2,'inset:0');
+const t2=el('div','t',g2,'top:150px;font-size:50px;line-height:1'); t2.textContent=CONFIG.genresTitle;
+const BAR_COLORS=[PAL.ac2,PAL.ac,mixc(PAL.mid,'#ffffff',.3),PAL.base,mixc(PAL.ac,'#ffffff',.45)];
+const bars=CONFIG.ranking.map((name,i)=>{
+  const rank=i+1;
+  const row=el('div','row',g2,`top:${290+i*170}px`);
+  const bar=el('div','bar',row); bar.style.background=BAR_COLORS[i];
+  const lbl=el('div','lbl',row); lbl.innerHTML='#'+rank+'<br>'+name.replace(/</g,'&lt;');
+  return {rank,bar,lbl,end:Wd/2-40*i};
+});
+function renderS2(lf){
+  const mv=spring(lf,{damping:200});
+  g2.style.transform=`translateY(${interp(mv,[0,1],[Hd/2-150-50,0],false)}px)`;
+  bars.forEach(({rank,bar,lbl,end})=>{
+    const op=clamp((lf-(5-rank)*3-10)/12,0,1);
+    const wp=spring(lf-60-rank*3,{damping:200});
+    bar.style.opacity=op;
+    bar.style.width=interp(wp,[0,1],[160,end+100],false)+'px';
+    bar.style.marginLeft=interp(wp,[0,1],[Wd/2-80,-60],false)+'px';
+    const lp=spring(lf-90-rank*20,{damping:200,mass:0.6});
+    lbl.style.opacity=clamp(lp,0,1);
+    lbl.style.transform=`translateY(${interp(lp,[0,1],[40,0],false)}px)`;
+  });
+}
+
+/* ===== Escena 3 ===== */
+const s3=$('s3');
+const g3=el('div','abs',s3,'inset:0');
+const ttl=el('div','t',g3,'top:300px;font-size:50px;white-space:pre-line'); ttl.textContent=CONFIG.songTitle;
+const art=el('div','t',g3,'top:1030px;font-size:25px'); art.textContent=CONFIG.songArtist;
+const sng=el('div','t',g3,'top:1100px;font-size:40px'); sng.textContent='Tu canción top del año es '+CONFIG.songName+'.';
+const circle3=el('div','',g3); circle3.id='circle3';
+const g3g=makeGrad(circle3,500);
+const cover=el('div','',g3); cover.id='cover';
+const cim=el('img','',cover); cim.src=IMGS[3]; cim.alt='';
+function renderS3(lf){
+  const p=spring(lf,{damping:200});
+  const UP=60;
+  const up=spring(lf-UP,{damping:200});
+  g3.style.transform=`translateY(${interp(up,[0,1],[0,-100],false)}px)`;
+  const to=lf<UP?interp(p,[0.9,1],[0,1]):interp(up,[0,1],[1,0]);
+  ttl.style.opacity=to;
+  art.style.opacity=clamp(spring(lf-UP-43,{mass:0.45}),0,1);
+  sng.style.opacity=clamp(spring(lf-UP-15,{mass:0.45}),0,1);
+  circle3.style.opacity=clamp(p,0,1);
+  circle3.style.transform=`scale(${interp(p,[0,1],[4,1],false)})`;
+  updGrad(g3g,lf);
+  cover.style.opacity=interp(p,[0.7,1],[0,1]);
+  cover.style.transform=`scale(${interp(p,[0.6,1],[0.7,1])})`;
+}
+
+/* ===== Utilidades de las tarjetas nuevas ===== */
+const SAL=PAL.ac, LAV=PAL.ac2, LIME=mixc(PAL.ac,'#ffffff',.3);
+const esc=x=>String(x).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+const fmtN=n=>String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g,',');
+const up=(e,q,d=30)=>{e.style.opacity=clamp(q,0,1);e.style.transform=`translateY(${interp(q,[0,1],[d,0],false)}px)`;};
+const SNG=CONFIG.topSongs.slice(0,5), ART=CONFIG.topArtists.map(a=>typeof a==='string'?{n:a}:a).slice(0,5);
+const imgOf=(o,i)=>o.img||IMGS[i%IMGS.length];
+const setImg=(e,src)=>{e.style.backgroundImage=`url("${src}")`;e.style.backgroundSize='cover';e.style.backgroundPosition='center';};
+function iri(parent,h){ /* mancha tornasolada que gira, difuminada hacia abajo */
+  const w=el('div','abs',parent,`left:0;top:0;width:100%;height:${h}px;overflow:hidden;-webkit-mask-image:linear-gradient(#000 45%,transparent);mask-image:linear-gradient(#000 45%,transparent)`);
+  return el('div','iri',w);
+}
+const updIri=(b,f)=>{b.style.transform=`translate(-50%,-50%) rotate(${f*.9}deg) scale(${1+.06*Math.sin(f/20)})`;};
+function foot(p,col){
+  const f=el('div','abs',p,'left:0;bottom:0;width:100%;height:100px;display:flex;align-items:center;justify-content:space-between;padding:0 40px');
+  f.innerHTML=`<svg width="58" height="58" viewBox="0 0 60 60"><circle cx="30" cy="30" r="30" fill="${col}"/><path d="M14 22q16-5 32 3M16 31q14-4 27 3M18 39q11-3 22 2" stroke="#121212" stroke-width="4" fill="none" stroke-linecap="round"/></svg><div class="dsp" style="font-size:26px;color:${col};letter-spacing:1px">${esc(CONFIG.brand)} WRAPPED</div>`;
+}
+const dd=Math.floor(CONFIG.minutes/1440), hh=Math.floor(CONFIG.minutes%1440/60);
+
+/* ===== Escena 4: minutos escuchados ===== */
+const s4=$('s4'); s4.style.background='#121212';
+const i4=iri(s4,680);
+const t4a=el('div','t dsp',s4,`top:620px;font-size:48px;color:${LIME};text-shadow:none`); t4a.textContent='Mis minutos escuchados';
+const num4=el('div','t dsp',s4,`top:710px;font-size:170px;line-height:1;padding:0;white-space:nowrap;color:${LIME};text-shadow:none;font-variant-numeric:tabular-nums`);
+const t4c=el('div','t',s4,'top:950px;font-size:32px;line-height:1.45;color:#e9e4f5;text-shadow:none');
+t4c.innerHTML=`Eso son <b>${dd} días</b> y <b>${hh} horas</b> de música.<br><span style="opacity:.75">${esc(CONFIG.cmp)}</span>`;
+foot(s4,LIME);
+function renderS4(lf){
+  updIri(i4,lf);
+  up(t4a,spring(lf-5,{damping:200}),30);
+  num4.textContent=fmtN(CONFIG.minutes*spring(lf-15,{damping:200,mass:1.5}));
+  num4.style.opacity=clamp(spring(lf-10,{damping:200}),0,1);
+  up(t4c,spring(lf-50,{damping:200}),20);
+}
+
+/* ===== Escena 5: sobre de cartas + top 5 artistas ===== */
+const s5=$('s5'); s5.style.background=`radial-gradient(circle at 15% 100%,${PAL.mid},transparent 55%),${PAL.base}`;
+const t5=el('div','t dsp',s5,`top:80px;font-size:52px;color:${LAV};text-shadow:none`); t5.textContent='Mis artistas top';
+const pan5=el('div','',s5,'position:absolute;left:40px;top:170px;width:640px;height:660px;border-radius:40px;background:linear-gradient(160deg,rgba(255,255,255,.10),rgba(255,255,255,.03));border:1px solid rgba(255,255,255,.2)');
+const C5=[[30,30,280],[370,90,230],[40,370,170],[240,410,150],[440,470,120]];
+const circ5=C5.map(([x,y,d],i)=>{
+  const c=el('div','',pan5,`position:absolute;left:${x}px;top:${y}px;width:${d}px;height:${d}px;border-radius:50%;border:4px solid rgba(255,255,255,.65);box-shadow:0 8px 24px rgba(0,0,0,.4)`);
+  setImg(c,imgOf(ART[i]||{},i)); return c;
+});
+const list5=ART.map((a,i)=>{
+  const r=el('div','abs ell',s5,`left:80px;width:560px;top:${860+i*54}px;font-size:34px;color:${LAV}`);
+  r.innerHTML=`<span style="opacity:.7;margin-right:18px">${i+1}</span><b class="dsp">${esc(a.n)}</b>`; return r;
+});
+const pk=el('div','',s5); pk.id='pack'; pk.style.backgroundImage=`linear-gradient(120deg,${PAL.ac},${PAL.ac2},${mixc(PAL.ac,'#ffffff',.5)},${PAL.ac2},${PAL.ac},${PAL.ac2})`;
+pk.innerHTML=`<h2>Tus 5 artistas top</h2><div class="v">${esc(CONFIG.year)} WRAPPED</div><div class="b">PACK DE CARTAS</div><div class="n">#1-5</div>`;
+const cap5=el('div','t',s5,'top:1050px;font-size:30px;color:#cfc8ff;text-shadow:none'); cap5.textContent='*crinkle crinkle*';
+foot(s5,LAV);
+function renderS5(lf){
+  const q=clamp((lf-52)/22,0,1);
+  pk.style.display=q>=1?'none':'';
+  pk.style.backgroundPosition=`${(lf*3)%300}% 50%`;
+  pk.style.transform=`translateY(${-q*140}px) rotate(${Math.sin(lf/8)*2*(1-q)-q*8}deg) scale(${1+q*.4})`;
+  pk.style.opacity=1-q; cap5.style.opacity=(1-q)*.9;
+  up(t5,spring(lf-62,{damping:200}),-30);
+  const p=spring(lf-64,{damping:200}); pan5.style.opacity=clamp(p,0,1); pan5.style.transform=`scale(${interp(p,[0,1],[.9,1],false)})`;
+  circ5.forEach((c,i)=>{const z=spring(lf-72-i*8,{damping:12,stiffness:120});c.style.opacity=clamp(z*2,0,1);c.style.transform=`scale(${clamp(z,0,1.25)})`;});
+  list5.forEach((r,i)=>up(r,spring(lf-100-i*8,{damping:200,mass:.7}),20));
+}
+
+/* ===== Escena 6: top 5 canciones ===== */
+const s6=$('s6'); s6.style.background='#141414';
+const i6=iri(s6,600);
+const t6=el('div','t dsp',s6,`top:540px;font-size:56px;color:${SAL};text-shadow:none`); t6.textContent='Mis canciones top';
+const rows6=SNG.map((x,i)=>{
+  const r=el('div','abs',s6,`left:60px;top:${650+i*104}px;width:600px;height:88px;display:flex;align-items:center;gap:22px;color:${SAL}`);
+  r.innerHTML=`<span class="dsp" style="width:30px;font-size:36px;opacity:.8">${i+1}</span><div class="cv" style="width:88px;height:88px;flex:none;box-shadow:0 4px 14px rgba(0,0,0,.5)"></div><div style="min-width:0;flex:1"><b class="dsp ell" style="display:block;font-size:34px;line-height:1.2">${esc(x.n)}</b><span class="ell" style="display:block;font-size:24px;opacity:.85">${esc(x.a)}</span></div>`;
+  setImg(r.querySelector('.cv'),imgOf(x,i)); return r;
+});
+foot(s6,SAL);
+function renderS6(lf){
+  updIri(i6,lf); up(t6,spring(lf-5,{damping:200}),30);
+  rows6.forEach((r,i)=>up(r,spring(lf-20-i*9,{damping:200,mass:.7}),40));
+}
+
+/* ===== Escena 7: tarjeta final ===== */
+const s7=$('s7'); s7.style.background='#121212';
+const i7=iri(s7,780);
+const cv7=el('div','',s7,'position:absolute;left:150px;top:90px;width:420px;height:420px;box-shadow:0 20px 50px rgba(0,0,0,.55)');
+setImg(cv7,imgOf(SNG[0]||{},3));
+const mkL=(txt,x,y)=>{const e=el('div','abs',s7,`left:${x}px;top:${y}px;font-size:24px;color:#e9e4f5`); e.textContent=txt; return e;};
+const hd7=[mkL('Artistas top',40,640),mkL('Canciones top',380,640)];
+const it7=[];
+ART.forEach((a,i)=>{const e=el('div','abs ell',s7,`left:40px;width:310px;top:${688+i*46}px;font-size:28px;color:${SAL}`);e.innerHTML=`<span style="margin-right:12px">${i+1}</span><b class="dsp">${esc(a.n)}</b>`;it7.push(e);});
+SNG.forEach((a,i)=>{const e=el('div','abs ell',s7,`left:380px;width:300px;top:${688+i*46}px;font-size:28px;color:${SAL}`);e.innerHTML=`<span style="margin-right:12px">${i+1}</span><b class="dsp">${esc(a.n)}</b>`;it7.push(e);});
+const ml7=mkL('Minutos escuchados',40,960), gl7=mkL(CONFIG.genreLabel,380,960);
+const mn7=el('div','abs dsp',s7,`left:40px;top:1000px;font-size:80px;line-height:1;color:${SAL};font-variant-numeric:tabular-nums`);
+const gn7=el('div','abs dsp ell',s7,`left:380px;top:1012px;width:310px;font-size:54px;line-height:1.1;color:${SAL}`); gn7.textContent=CONFIG.favGenre;
+foot(s7,SAL);
+function renderS7(lf){
+  updIri(i7,lf);
+  const p=spring(lf,{damping:14,stiffness:90});
+  cv7.style.opacity=clamp(p*2,0,1); cv7.style.transform=`scale(${clamp(interp(p,[0,1],[.6,1],false),0,1.15)}) rotate(${interp(p,[0,1],[-14,-3],false)}deg)`;
+  hd7.forEach((e,i)=>up(e,spring(lf-30-i*6,{damping:200}),20));
+  it7.forEach((e,i)=>up(e,spring(lf-38-(i%5)*6-(i>=5?4:0),{damping:200,mass:.7}),20));
+  [ml7,gl7].forEach((e,i)=>up(e,spring(lf-80-i*6,{damping:200}),20));
+  mn7.textContent=fmtN(CONFIG.minutes*spring(lf-84,{damping:200,mass:1.5})); up(mn7,spring(lf-84,{damping:200}),20);
+  up(gn7,spring(lf-90,{damping:200}),20);
+}
+
+/* ===== Escena 8: edad musical ===== */
+const s8=$('s8'); s8.style.background='#121212';
+const i8=iri(s8,620); 
+const t8=el('div','t dsp',s8,`top:420px;font-size:56px;color:${LAV};text-shadow:none`); t8.textContent='Mi edad musical';
+const n8=el('div','t dsp',s8,`top:490px;font-size:430px;line-height:1.05;padding:0;white-space:nowrap;color:${LAV};text-shadow:none;font-variant-numeric:tabular-nums`);
+const c8=el('div','t',s8,`top:1000px;font-size:32px;line-height:1.45;color:#d9d2f5;text-shadow:none`);
+c8.innerHTML=`Tu música promedio es de <b>${CONFIG.ageYear}</b>.<br>Esa es tu edad musical.`;
+foot(s8,LAV);
+function renderS8(lf){
+  updIri(i8,lf); up(t8,spring(lf-5,{damping:200}),30);
+  const p=spring(lf-14,{damping:200,mass:1.4});
+  n8.textContent=Math.round(CONFIG.listeningAge*p);
+  n8.style.opacity=clamp(spring(lf-10,{damping:200}),0,1);
+  n8.style.transform=`scale(${interp(p,[0,1],[.85,1],false)})`;
+  up(c8,spring(lf-50,{damping:200}),20);
+}
+
+/* ===== Escena 9: playlists top ===== */
+const s9=$('s9'); s9.style.background='#121212';
+const i9=iri(s9,760);
+const PL=CONFIG.topPlaylists.map(a=>typeof a==='string'?{n:a}:a).slice(0,5);
+const sq9=[[400,120,130,6],[80,320,120,-5],[470,320,120,4]].map(([x,y,d,r],i)=>{
+  const c=el('div','',s9,`position:absolute;left:${x}px;top:${y}px;width:${d}px;height:${d}px;box-shadow:0 8px 24px rgba(0,0,0,.45);filter:brightness(.7)`);
+  setImg(c,imgOf(PL[i+1]||{},i+1)); c._r=r; return c;
+});
+const big9=el('div','',s9,'position:absolute;left:190px;top:150px;width:340px;height:340px;box-shadow:0 20px 50px rgba(0,0,0,.55)');
+setImg(big9,imgOf(PL[0]||{},0));
+const t9=el('div','t dsp',s9,`top:640px;font-size:44px;color:${SAL};text-shadow:none`); t9.textContent='Mis playlists top';
+const f9=el('div','t dsp ell',s9,`top:710px;font-size:84px;line-height:1.1;color:${LIME};text-shadow:none`); f9.textContent=PL[0]?PL[0].n:'';
+const l9=PL.slice(1).map((a,i)=>{
+  const e=el('div','t dsp ell',s9,`top:${850+i*58}px;font-size:36px;color:${LIME};text-shadow:none;padding:0 70px`);
+  e.innerHTML=`<span style="opacity:.8;margin-right:14px">${i+2}</span>${esc(a.n)}`; return e;
+});
+foot(s9,LIME);
+function renderS9(lf){
+  updIri(i9,lf);
+  const p=spring(lf-4,{damping:14,stiffness:90});
+  big9.style.opacity=clamp(p*2,0,1); big9.style.transform=`scale(${clamp(interp(p,[0,1],[.6,1],false),0,1.12)}) rotate(${interp(p,[0,1],[-10,0],false)}deg)`;
+  sq9.forEach((c,i)=>{const z=spring(lf-14-i*7,{damping:12,stiffness:110});c.style.opacity=clamp(z*2,0,1);c.style.transform=`scale(${clamp(z,0,1.2)}) rotate(${c._r}deg)`;});
+  up(t9,spring(lf-34,{damping:200}),20); up(f9,spring(lf-42,{damping:200}),24);
+  l9.forEach((e,i)=>up(e,spring(lf-58-i*7,{damping:200,mass:.7}),20));
+}
+
+/* ===== Escena 10: estado sonoro ===== */
+const s10=$('s10'); s10.style.background=`radial-gradient(circle at 0% 100%,${PAL.mid} 0,transparent 50%),radial-gradient(circle at 100% 0%,${PAL.deep} 0,transparent 45%),${PAL.base}`;
+const k10=el('div','t dsp',s10,`top:110px;font-size:40px;color:${LAV};text-shadow:none`); k10.textContent='Mi estado sonoro';
+const st10=el('div','t dsp',s10,`top:170px;font-size:104px;line-height:1.1;color:${LAV};text-shadow:none`); st10.textContent=CONFIG.soundStatus;
+const bin=el('div','abs',s10,'left:110px;top:360px;width:500px;height:430px');
+bin.innerHTML=`<svg viewBox="0 0 400 344" width="500" height="430">
+<defs>
+<linearGradient id="bgA" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffb08a"/><stop offset=".45" stop-color="#ff5fa2"/><stop offset="1" stop-color="#8b5bff"/></linearGradient>
+<linearGradient id="bgB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd0b0"/><stop offset="1" stop-color="#d4478a"/></linearGradient>
+<linearGradient id="bgH" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#d5f772"/><stop offset=".5" stop-color="#ff9b8a"/><stop offset="1" stop-color="#8aa0ff"/></linearGradient>
+</defs>
+<rect x="52" y="14" width="96" height="40" rx="14" fill="url(#bgB)"/><rect x="252" y="14" width="96" height="40" rx="14" fill="url(#bgB)"/>
+<rect x="28" y="44" width="144" height="236" rx="34" fill="url(#bgA)"/><rect x="228" y="44" width="144" height="236" rx="34" fill="url(#bgA)"/>
+<path d="M44 110h112M44 140h112M244 110h112M244 140h112" stroke="rgba(255,255,255,.35)" stroke-width="5" stroke-linecap="round"/>
+<rect x="160" y="120" width="80" height="64" rx="18" fill="url(#bgB)"/>
+<path d="M200 170c-20-14-22-30-10-33 6-1 10 3 10 8 0-5 4-9 10-8 12 3 10 19-10 33z" fill="#ffe3ee" opacity=".95"/>
+<ellipse cx="100" cy="282" rx="82" ry="44" fill="#2a0e2a"/><ellipse cx="300" cy="282" rx="82" ry="44" fill="#2a0e2a"/>
+<path d="M100 314C58 288 60 252 84 254c9 1 14 8 16 14 2-6 7-13 16-14 24-2 26 34-16 60z" fill="#120614" stroke="url(#bgH)" stroke-width="5"/>
+<path d="M300 314c-42-26-40-62-16-60 9 1 14 8 16 14 2-6 7-13 16-14 24-2 26 34-16 60z" fill="#120614" stroke="url(#bgH)" stroke-width="5"/>
+</svg>`;
+const d10=el('div','t',s10,'top:880px;font-size:32px;line-height:1.5;color:#d9d2f5;text-shadow:none;padding:0 70px');
+d10.textContent=CONFIG.stateDesc;
+foot(s10,LAV);
+function renderS10(lf){
+  up(k10,spring(lf-4,{damping:200}),20); up(st10,spring(lf-12,{damping:200}),24);
+  const p=spring(lf-20,{damping:13,stiffness:90});
+  bin.style.opacity=clamp(p*2,0,1); bin.style.transform=`translateY(${Math.sin(lf/14)*8}px) scale(${clamp(interp(p,[0,1],[.6,1],false),0,1.1)}) rotate(${interp(p,[0,1],[-8,0],false)+Math.sin(lf/18)*1.5}deg)`;
+  up(d10,spring(lf-60,{damping:200}),20);
+}
+
+/* ===== Escena 11: resumen con 4 portadas ===== */
+const s11=$('s11'); s11.style.background='#121212';
+const i11=iri(s11,720); 
+const TS=CONFIG.topSummary;
+const sq11=[[170,60,270],[440,130,210],[50,250,220],[290,340,260]].map(([x,y,d],i)=>{
+  const c=el('div','',s11,`position:absolute;left:${x}px;top:${y}px;width:${d}px;height:${d}px;box-shadow:0 10px 30px rgba(0,0,0,.45)`);
+  setImg(c,imgOf([TS.artist,TS.song,TS.podcast,TS.album][i]||{},i+1)); return c;
+});
+const G11=[['Artista top',TS.artist,40,730],['Canción top',TS.song,380,730],[CONFIG.l3,TS.podcast,40,900],[CONFIG.l4,TS.album,380,900]];
+const g11=G11.map(([lab,o,x,y])=>{
+  const e=el('div','abs',s11,`left:${x}px;top:${y}px;width:300px;color:${LAV}`);
+  e.innerHTML=`<div style="font-size:22px;color:#e9e4f5">${lab}</div><div class="dsp ell" style="font-size:44px;line-height:1.15">${esc(o.n)}</div><div style="font-size:24px;color:#d9d2f5">${esc(o.note)}</div>`; return e;
+});
+foot(s11,LAV);
+function renderS11(lf){
+  updIri(i11,lf);
+  sq11.forEach((c,i)=>{const z=spring(lf-4-i*8,{damping:13,stiffness:100});c.style.opacity=clamp(z*2,0,1);c.style.transform=`scale(${clamp(z,0,1.15)}) rotate(${[-3,4,-5,3][i]}deg)`;});
+  g11.forEach((e,i)=>up(e,spring(lf-44-i*7,{damping:200,mass:.7}),20));
+}
+
+
+    // portadas tocables (reproducen la canción)
+    try {
+      rows6.forEach((r, i) => { const c = r.querySelector('.cv'); if (c && d.songs[i] && d.songs[i].id) { c.dataset.play = d.songs[i].id; c.dataset.t = d.songs[i].title; c.dataset.a = d.songs[i].artist; } });
+      circ5.forEach((c, i) => { if (artists[i] && artists[i].play) c.dataset.play = artists[i].play; });
+      if (d.topId) cv7.dataset.play = d.topId;
+    } catch (e) { /* ignorar */ }
+    const SCs = [['open', s1, renderS1, 210, 'Apertura'], ['rank', s2, renderS2, 210, 'Ranking'], ['song', s3, renderS3, 150, 'Canción #1'], ['min', s4, renderS4, 150, 'Minutos'],
+      d.age && ['age', s8, renderS8, 150, 'Edad musical'], ['art5', s5, renderS5, 240, 'Artistas'], d.songs.length && ['top5', s6, renderS6, 180, 'Canciones'],
+      d.playlists.length && ['pl', s9, renderS9, 180, 'Playlists'], ['state', s10, renderS10, 180, 'Estado sonoro'], ['quad', s11, renderS11, 150, 'Resumen'], ['final', s7, renderS7, 240, 'Tarjeta final']].filter(Boolean);
+    let acc = 0; SCENES = [];
+    const list = SCs.map(([k, e, fn, len, nm]) => { const o = { k, el: e, fn, len, nm, a: acc }; SCENES.push(acc); acc += len; o.b = acc; return o; });
+    TOTAL = acc; SCENE_NAMES = list.map((o) => o.nm); SCENE_KEYS = list.map((o) => o.k); W.envScene = null;
+    const TR = 22;
+    return function render(f) {
+      const idx = f >= TOTAL ? list.length - 1 : Math.max(0, list.findIndex((s) => f >= s.a && f < s.b));
+      const lf = Math.min(f, TOTAL) - list[idx].a;
+      list.forEach((s, j) => {
+        const prev = j === idx - 1 && idx >= 3 && lf < TR;
+        s.el.style.display = (j === idx || prev) ? '' : 'none'; s.el.style.clipPath = '';
+        if (prev) s.fn(s.b - s.a);
+      });
+      if (idx >= 3 && lf < TR) { const t = lf / TR; list[idx].el.style.clipPath = `circle(${(1 - Math.pow(1 - t, 3)) * 1100}px at 50% 50%)`; }
+      list[idx].fn(lf);
+    };
+  }
+
   // Arma las escenas disponibles (si faltan datos de un periodo viejo, se omite esa escena)
   function buildStage(stage, d, raw) {
     W.envScene = null;
+    try { return buildRefStage(stage, d, raw); } catch (err) { try { console.error('Wrapped (port):', err); } catch (e2) { /* ignorar */ } stage.innerHTML = ''; }
     const L = [['open', sceneOpen(stage, d)], ['min', sceneMinutes(stage, d)], ['rank', sceneRanking(stage, d)]];
     if (d.songs.length) L.push(['top5', sceneTop5(stage, d)]);
     if (d.artists5.length) L.push(['art5', sceneList(stage, { name: 'Artistas', bg: '#4e00f9', title: 'Tus artistas top', rows: d.artists5, round: true, rk: ['#d5f772', '#b2fef5', '#ffffff', '#d5f772', '#b2fef5'] })]);
@@ -1595,6 +1947,15 @@
     if (!opts.preview) { S.wrappedSeen[p.key] = now; persistNow(); refreshBadge(); }
     W.open = true; W.p = p; W.raw = raw; W.s = escDeep(raw); W.preview = !!opts.preview;
     W.t = 0; W.playing = true; W.rowOpen = -1; W.theme = 0;
+    if (window.WrappedExp && !opts.classic) {   // experiencia interactiva (wrapped-exp.js); si falla, sigue el Wrapped clásico
+      try {
+        const ok = window.WrappedExp.open({ raw, p, S, getTrack, findTrack, trackUrl, cut, primaryArtist, loadImg, shareBlob, drawCoverSq, hourStr, toast,
+          ev: evaluateVariations(raw), soundState: soundState(raw), prevMin: prevMinutes(p, opts.preview),
+          close: () => close(), cmp: () => { W.p = p; W.raw = raw; W.preview = !!opts.preview; cmpOpen(); },
+          classic: () => { open(p, Object.assign({}, opts, { classic: true })); } });
+        if (ok) { if (!opts.preview) publishPub(p, raw); return true; }
+      } catch (err) { console.error('WrappedExp', err); try { window.WrappedExp.cleanup(); } catch { /* ignorar */ } const r0 = document.getElementById('wrapped'); if (r0) r0.remove(); }
+    }
     const root = document.createElement('div');
     root.id = 'wrapped';
     root.innerHTML = `
@@ -1645,6 +2006,7 @@
     if (W.visFn) { document.removeEventListener('visibilitychange', W.visFn); W.visFn = null; }
     if (MU.a) { const a = MU.a; musicFade(0, 400, () => { if (MU.a === a) musicKill(); }); }
     cmpClose();
+    if (window.WrappedExp) { try { window.WrappedExp.cleanup(); } catch { /* ignorar */ } }
     const root = document.getElementById('wrapped'); if (root) root.remove();
     W.open = false; W.render = null;
     if (!silent && typeof rerender === 'function' && route && route.name === 'wrapped') rerender(true);

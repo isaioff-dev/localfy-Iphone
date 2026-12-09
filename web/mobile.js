@@ -49,7 +49,7 @@
     try {
       const id = currentId(), t = id && getTrack(id);
       body.classList.toggle('hasq', !!t);
-      if (t && id !== lastTrack) { lastTrack = id; const mt = (t.color && vivid(t.color, 0.3)) || '#3a3a3a'; $('#player').style.setProperty('--mt', mt); document.documentElement.style.setProperty('--lf-accent', mt); }
+      if (t && (id + '|' + (t.color || '')) !== lastTrack) { lastTrack = id + '|' + (t.color || ''); const mt = (t.color && vivid(t.color, 0.3)) || '#3a3a3a'; $('#player').style.setProperty('--mt', mt); document.documentElement.style.setProperty('--lf-accent', mt); }
     } catch (_) {}
     const c = rp.querySelector('.mctl'); if (!c) return;
     P_.forEach((id) => { const o = document.getElementById(id), m = c.querySelector(`[data-p="${id}"]`); if (m.innerHTML !== o.innerHTML) m.innerHTML = o.innerHTML; m.classList.toggle('on', o.classList.contains('on')); });

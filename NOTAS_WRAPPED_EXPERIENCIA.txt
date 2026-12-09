@@ -1,0 +1,10 @@
+WRAPPED EXPERIENCIA (pantalla completa + mini-juegos)
+Archivos nuevos: web/wrapped-exp.js y web/wrapped-exp.css (enlazados en index.html).
+Cambia: web/wrapped.js (engancha la experiencia al abrir y la limpia al cerrar). Igual en iPhone y Android.
+Flujo: Intro (muro de portadas en movimiento) -> Juego 1 más/menos de tus horas -> Juego 2 ¿cuál fue tu canción #1? (4 portadas; al tocar suena un fragmento) -> Juego 3 ¿quién fue tu artista #1? (4 fotos de artista) -> Top 5 con revelación #5 a #1 (toca una fila y suena) -> Edad musical más/menos de N años -> ¿A qué hora escuchas más? -> Estado sonoro (mantén pulsado) -> Resumen con 4 portadas, marcador de aciertos, tarjeta PNG 1080x1920, comparar con amigos, jugar otra vez.
+Aciertos: "¡Acertaste!" con confeti hecho de TUS portadas; fallos: "Mmm… casi" con vibración. Marcador arriba.
+Fondos: foto del álbum/artista desenfocada + color dominante, manchas de luz en movimiento, brillo que cruza, grano. Todo cambia de color al cambiar de pantalla.
+Fotos: solo portadas y fotos de artista reales de tu biblioteca; si falta una, sale un recuadro liso con la inicial (no dibujos).
+Música: al pulsar Empezar suena de fondo un fragmento de tu #1 (botón ♪ para apagar). Los fragmentos de juego duran ~12 s y bajan el fondo. Si suena tu música, se pausa y se reanuda al cerrar.
+Si algo falla al construir, vuelve solo al Wrapped clásico; también hay botón "Versión clásica" en el final.
+A PROBAR en teléfono real: sonido de fragmentos en iPhone (Safari exige toque, ya lo hace), rendimiento del desenfoque en móviles lentos, y la tarjeta PNG con portadas remotas.

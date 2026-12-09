@@ -1,0 +1,218 @@
+/* LocalFy – Wrapped EXPERIENCIA · pantalla completa, fondos vivos con el color de tu portada */
+#wrapped.wx{display:block;padding:0;gap:0;background:#07070a;color:#fff;z-index:150;overflow:hidden;--ac:90,60,160;--px:0;--py:0;
+  font-family:'Figtree','Plus Jakarta Sans',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;line-height:1.3;animation:wxIn .5s ease both;-webkit-tap-highlight-color:transparent}
+#wrapped.wx *{box-sizing:border-box}
+#wrapped.wx button{font-family:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#wrapped.wx img{-webkit-user-drag:none;user-select:none}
+
+/* ---- Fondo vivo ---- */
+.wx .wx-bg{position:absolute;inset:0;overflow:hidden;background:#07070a}
+.wx .wx-layer{position:absolute;inset:0;opacity:0;transition:opacity 1.2s ease;--c1:#3b2a6e;--c2:#1b3a6e;--c3:#6e2a4a}
+.wx .wx-layer.on{opacity:1}
+.wx .wx-layer>img{position:absolute;inset:-15%;width:130%;height:130%;object-fit:cover;filter:blur(54px) saturate(1.8) brightness(.8);transform:scale(1.12);animation:wxDrift 26s ease-in-out infinite alternate}
+.wx .wx-wash{position:absolute;inset:0;background:linear-gradient(165deg,var(--c1) 0%,transparent 62%),linear-gradient(0deg,rgba(5,5,8,.92) 0%,rgba(5,5,8,.1) 55%,transparent 100%);opacity:.78}
+.wx .wx-blob{position:absolute;width:90vmax;height:90vmax;border-radius:50%;opacity:.55;will-change:transform}
+.wx .b1{left:-35vmax;top:-30vmax;background:radial-gradient(circle,var(--c2) 0,transparent 62%);animation:wxBlob 19s ease-in-out infinite alternate}
+.wx .b2{right:-40vmax;bottom:-25vmax;background:radial-gradient(circle,var(--c3) 0,transparent 60%);animation:wxBlob 23s ease-in-out -6s infinite alternate-reverse}
+.wx .b3{left:5vmax;top:35vh;background:radial-gradient(circle,var(--c1) 0,transparent 58%);opacity:.35;animation:wxBlob 29s ease-in-out -11s infinite alternate}
+.wx .wx-fx{position:absolute;inset:0;z-index:1;pointer-events:none;overflow:hidden}
+.wx .wx-sheen{position:absolute;inset:-60% -60%;background:linear-gradient(105deg,transparent 42%,rgba(255,255,255,.2) 50%,transparent 58%);mix-blend-mode:soft-light;animation:wxSheen 8s ease-in-out infinite}
+.wx .wx-grain{position:absolute;inset:0;opacity:.11;mix-blend-mode:overlay;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")}
+.wx .wx-fx::after{content:'';position:absolute;inset:0;background:radial-gradient(120% 90% at 50% 40%,transparent 55%,rgba(0,0,0,.55) 100%)}
+.wx.flash::after{content:'';position:absolute;inset:0;z-index:3;pointer-events:none;background:radial-gradient(circle at 50% 38%,rgba(var(--ac),.8),transparent 62%);animation:wxFlash .9s ease-out both}
+
+/* ---- Barra superior ---- */
+.wx .wx-top{position:absolute;left:0;right:0;top:0;z-index:7;display:flex;align-items:center;gap:8px;padding:calc(env(safe-area-inset-top,0px) + 12px) 14px 8px}
+.wx .wx-seg{flex:1;display:flex;gap:4px;min-width:0}
+.wx .wx-seg i{flex:1;height:3px;border-radius:2px;background:rgba(255,255,255,.22);transition:background .5s,box-shadow .5s}
+.wx .wx-seg i.done{background:rgba(255,255,255,.95)}
+.wx .wx-seg i.cur{background:#fff;box-shadow:0 0 10px rgba(255,255,255,.7)}
+.wx .wx-hud{opacity:0;font:800 13px 'Bricolage Grotesque',sans-serif;padding:7px 11px;border-radius:99px;background:rgba(255,255,255,.16);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);transition:opacity .4s}
+.wx .wx-hud.show{opacity:1}
+.wx .wx-hud.pop{animation:wxPop .5s}
+.wx .wx-ib{position:relative;width:38px;height:38px;border-radius:50%;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.14);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);display:grid;place-items:center;padding:0;flex:none;transition:transform .2s,opacity .3s}
+.wx .wx-ib:active{transform:scale(.9)}
+.wx .wx-ib svg{width:15px;height:15px;fill:#fff}
+.wx .wx-ib u{display:none;position:absolute;width:22px;height:2px;background:#fff;border-radius:2px;transform:rotate(-45deg)}
+.wx .wx-ib.off{opacity:.6}.wx .wx-ib.off u{display:block}
+
+/* ---- Escenario ---- */
+.wx .wx-stage{position:absolute;inset:0;z-index:2;overflow:hidden}
+.wx .wx-st{position:absolute;inset:0;padding:calc(env(safe-area-inset-top,0px) + 64px) 22px calc(env(safe-area-inset-bottom,0px) + 108px);display:flex;flex-direction:column;align-items:center;overflow-y:auto;overflow-x:hidden;opacity:0;scrollbar-width:none;overscroll-behavior:contain}
+.wx .wx-st::-webkit-scrollbar{display:none}
+.wx .wx-st.in{opacity:1;animation:wxStIn .75s cubic-bezier(.2,.8,.2,1) both}
+.wx .wx-st.out{opacity:0;pointer-events:none;animation:wxStOut .5s ease both}
+.wx .wx-col{gap:16px;text-align:center}
+.wx .wx-col>*{width:100%;max-width:480px;flex:none}
+.wx .wx-col>:first-child{margin-top:auto}.wx .wx-col>:last-child{margin-bottom:auto}
+.wx .wx-st [data-a]{opacity:0}
+.wx .wx-st.in [data-a]{animation:wxUp .85s cubic-bezier(.2,.9,.25,1) both;animation-delay:calc(var(--i,0) * 85ms + 140ms)}
+.wx .wx-st.shake{animation:wxShake .5s}
+
+/* ---- Tipografía ---- */
+.wx .wx-k{font:700 12px/1 'Figtree',sans-serif;letter-spacing:.24em;text-transform:uppercase;color:rgba(255,255,255,.74)}
+.wx .wx-h{margin:0;font:800 clamp(30px,8.6vw,44px)/1.05 'Bricolage Grotesque','Figtree',sans-serif;letter-spacing:-.025em;text-wrap:balance;text-shadow:0 4px 40px rgba(0,0,0,.35)}
+.wx .wx-h em{font-style:normal;box-shadow:inset 0 -.3em 0 rgba(var(--ac),.8);padding:0 .08em}
+.wx .wx-lead{margin:0;font:500 17px/1.45 'Figtree',sans-serif;color:rgba(255,255,255,.9);text-wrap:balance;text-shadow:0 2px 20px rgba(0,0,0,.4)}
+.wx .wx-title{margin:10px 0 16px;font:800 clamp(78px,27vw,138px)/.9 'Bricolage Grotesque',sans-serif;letter-spacing:-.055em;text-shadow:0 10px 60px rgba(0,0,0,.45)}
+
+/* ---- Imágenes reales ---- */
+.wx .wx-tc img,.wx .wx-oc img,.wx .wx-rc img,.wx .wx-tile img,.wx .wx-hp img,.wx .wx-qc img,.wx .wx-ph{width:100%;height:100%;object-fit:cover;display:block}
+.wx .wx-ph{display:grid;place-items:center;background:linear-gradient(135deg,hsl(var(--h) 55% 42%),hsl(calc(var(--h) + 50) 60% 18%));font:800 44px 'Bricolage Grotesque',sans-serif;color:rgba(255,255,255,.85)}
+.wx .wx-trio{position:relative;height:156px;margin:4px 0}
+.wx .wx-tc{position:absolute;left:50%;top:50%;width:128px;height:128px;margin:-64px 0 0 -64px;border-radius:18px;overflow:hidden;box-shadow:0 22px 54px rgba(0,0,0,.55);transition:translate .4s}
+.wx .wx-tc.t0{transform:translate(-92px,10px) rotate(-10deg)}
+.wx .wx-tc.t1{transform:translateY(-8px) scale(1.1);z-index:2}
+.wx .wx-tc.t2{transform:translate(92px,10px) rotate(10deg)}
+.wx .wx-par .wx-tc{translate:calc(var(--px) * 9px) calc(var(--py) * 7px)}
+.wx .wx-par .wx-tc.t1{translate:calc(var(--px) * -7px) calc(var(--py) * -5px)}
+
+/* ---- Intro ---- */
+.wx .wx-intro{padding:0;display:block;overflow:hidden}
+.wx .wx-wall{position:absolute;inset:-12% -18%;display:flex;gap:14px;transform:rotate(-9deg)}
+.wx .wx-mcol{flex:1;overflow:hidden}
+.wx .wx-mtrack{animation:wxMq 48s linear infinite;will-change:transform}
+.wx .wx-mcol.c1 .wx-mtrack{animation-direction:reverse;animation-duration:60s}
+.wx .wx-mcol.c2 .wx-mtrack{animation-duration:40s}
+.wx .wx-tile{aspect-ratio:1;border-radius:18px;overflow:hidden;margin-bottom:14px;box-shadow:0 10px 30px rgba(0,0,0,.4)}
+.wx .wx-wallshade{position:absolute;inset:0;background:radial-gradient(120% 80% at 50% 55%,rgba(5,5,8,.15),rgba(5,5,8,.8)),linear-gradient(0deg,rgba(5,5,8,.94),transparent 55%)}
+.wx .wx-introtxt{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom,0px) + 118px);padding:0 24px;text-align:center}
+
+/* ---- Duelo más / menos ---- */
+.wx .wx-duo{display:grid;grid-template-columns:1fr 1fr;gap:12px;transition:opacity .35s,transform .35s}
+.wx .wx-duo.gone{opacity:0;transform:scale(.9);pointer-events:none}
+.wx .wx-duo button,.wx .wx-time button{display:flex;flex-direction:column;align-items:center;gap:4px;padding:20px 10px;border-radius:26px;color:#fff;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.13);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);box-shadow:0 12px 34px rgba(0,0,0,.25),inset 0 1px 0 rgba(255,255,255,.25);transition:transform .2s,background .25s}
+.wx .wx-duo button:active,.wx .wx-time button:active{transform:scale(.95);background:rgba(255,255,255,.22)}
+.wx .wx-duo i{font:800 30px/1 'Bricolage Grotesque',sans-serif;font-style:normal}
+.wx .wx-duo b{font:800 20px 'Bricolage Grotesque',sans-serif}
+.wx .wx-duo em{font:600 15px 'Figtree',sans-serif;font-style:normal;opacity:.85}
+
+.wx .wx-res{opacity:0;transform:translateY(18px);transition:opacity .6s,transform .6s}
+.wx .wx-res.show{opacity:1;transform:none}
+.wx .wx-num{display:flex;align-items:baseline;justify-content:center;gap:10px;font:800 clamp(66px,23vw,108px)/1 'Bricolage Grotesque',sans-serif;letter-spacing:-.045em;text-shadow:0 8px 50px rgba(0,0,0,.4)}
+.wx .wx-num small{font:700 20px 'Figtree',sans-serif;letter-spacing:0;opacity:.85}
+.wx .wx-num.sm{font-size:clamp(46px,15vw,66px)}
+.wx .wx-wait{margin-top:10px;font:500 16px/1.45 'Figtree',sans-serif;color:rgba(255,255,255,.88)}
+.wx .wx-wait b{font-weight:800}
+
+/* ---- Elegir (canciones / artistas) ---- */
+.wx .wx-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px 14px}
+.wx .wx-opt{background:none;border:0;color:#fff;text-align:left;padding:0;display:flex;flex-direction:column;gap:7px;min-width:0;opacity:0;animation:wxUp .75s cubic-bezier(.2,.9,.25,1) both;animation-delay:calc(var(--i,2) * 90ms + 160ms);transition:transform .35s,filter .5s,opacity .5s}
+.wx .wx-opt:active .wx-oc{transform:scale(.96)}
+.wx .wx-oc{position:relative;aspect-ratio:1;border-radius:22px;overflow:hidden;box-shadow:0 16px 40px rgba(0,0,0,.5);outline:3px solid transparent;outline-offset:4px;transition:outline-color .25s,transform .35s,box-shadow .5s}
+.wx .wx-grid.round .wx-oc{border-radius:50%}
+.wx .wx-grid.round .wx-opt{text-align:center}
+.wx .wx-opt b{font:700 15px/1.15 'Bricolage Grotesque',sans-serif;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.wx .wx-opt span{font:500 12.5px 'Figtree',sans-serif;color:rgba(255,255,255,.72);overflow:hidden;white-space:nowrap;text-overflow:ellipsis;min-height:1em}
+.wx .wx-opt.sel .wx-oc{outline-color:#fff;transform:scale(1.04)}
+.wx .wx-grid.done .wx-opt{pointer-events:none}
+.wx .wx-grid.done .wx-opt:not(.win){opacity:.3;filter:blur(2px) saturate(.6);transform:scale(.93)}
+.wx .wx-grid.done .wx-opt.bad{opacity:.65;filter:none}
+.wx .wx-opt.win .wx-oc{outline-color:rgb(var(--ac));box-shadow:0 0 0 7px rgba(var(--ac),.3),0 22px 64px rgba(var(--ac),.65);transform:scale(1.06)}
+.wx .wx-opt.bad .wx-oc{outline-color:#ff5d6c;animation:wxShakeX .5s}
+.wx .wx-hint{font:600 14px 'Figtree',sans-serif;color:rgba(255,255,255,.82);min-height:20px}
+.wx .wx-rt{display:flex;flex-direction:column;gap:2px;margin-bottom:4px}
+.wx .wx-rt b{font:800 26px/1.1 'Bricolage Grotesque',sans-serif}
+.wx .wx-rt span{font:500 15px 'Figtree',sans-serif;opacity:.8}
+.wx .wx-eq{position:absolute;left:0;right:0;bottom:0;height:48%;display:none;align-items:flex-end;justify-content:center;gap:4px;padding-bottom:12%;background:linear-gradient(0deg,rgba(0,0,0,.6),transparent)}
+.wx .play>.wx-oc>.wx-eq,.wx .play>.wx-rc>.wx-eq,.wx .wx-qc.play>.wx-eq{display:flex}
+.wx .wx-eq s{display:block;width:5px;height:30%;border-radius:3px;background:#fff;animation:wxEq .9s ease-in-out infinite}
+.wx .wx-eq s:nth-child(2){animation-delay:-.3s}.wx .wx-eq s:nth-child(3){animation-delay:-.6s}.wx .wx-eq s:nth-child(4){animation-delay:-.15s}
+
+/* ---- Top 5 ---- */
+.wx .wx-rows{display:flex;flex-direction:column;gap:10px}
+.wx .wx-row{display:flex;align-items:center;gap:12px;padding:10px 14px 10px 12px;border-radius:22px;color:#fff;text-align:left;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.12);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);transition:transform .3s,background .4s}
+.wx .wx-row:first-child{background:rgba(255,255,255,.2);border-color:rgba(var(--ac),.95)}
+.wx .wx-row.pop{animation:wxPop .6s cubic-bezier(.2,1.3,.3,1)}
+.wx .wx-rk{font:800 26px 'Bricolage Grotesque',sans-serif;width:26px;text-align:center}
+.wx .wx-rc{position:relative;width:60px;height:60px;border-radius:13px;overflow:hidden;flex:none;box-shadow:0 8px 22px rgba(0,0,0,.4)}
+.wx .wx-rm{min-width:0;flex:1;display:flex;flex-direction:column;gap:2px;transition:filter .6s,opacity .6s}
+.wx .wx-rm b{font:700 16px/1.15 'Bricolage Grotesque',sans-serif;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.wx .wx-rm span{font:500 13px 'Figtree',sans-serif;color:rgba(255,255,255,.76);overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.wx .wx-row .wx-rc>img,.wx .wx-row .wx-rc>.wx-ph{transition:filter .7s,transform .7s}
+.wx .wx-row.hid{pointer-events:none}
+.wx .wx-row.hid .wx-rc>img,.wx .wx-row.hid .wx-rc>.wx-ph{filter:blur(14px) brightness(.7);transform:scale(1.25)}
+.wx .wx-row.hid .wx-rm{filter:blur(9px);opacity:.45}
+
+/* ---- Horas ---- */
+.wx .wx-time{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.wx .wx-time i{font-size:22px}
+.wx .wx-time b{font:800 18px 'Bricolage Grotesque',sans-serif}
+.wx .wx-time span{font:500 13px 'Figtree',sans-serif;opacity:.8}
+.wx .wx-time button{transition:transform .25s,opacity .4s,outline-color .3s;outline:3px solid transparent;outline-offset:3px}
+.wx .wx-time button.win{outline-color:rgb(var(--ac));box-shadow:0 0 50px rgba(var(--ac),.6)}
+.wx .wx-time button.bad{outline-color:#ff5d6c;animation:wxShakeX .5s}
+.wx .wx-time button.dim{opacity:.32}
+.wx .wx-bars{display:flex;align-items:flex-end;gap:3px;height:84px;margin-top:14px}
+.wx .wx-bars s{flex:1;display:block;height:calc(var(--h) * 100%);border-radius:3px 3px 0 0;background:rgba(255,255,255,.42);transform-origin:bottom;animation:wxBar .8s cubic-bezier(.2,.9,.3,1) both;animation-delay:calc(var(--d) * 28ms)}
+.wx .wx-bars s.pk{background:#fff;box-shadow:0 0 16px rgba(255,255,255,.8)}
+
+/* ---- Mantener pulsado ---- */
+.wx .wx-hold{position:relative;width:min(62vw,250px);aspect-ratio:1;margin:6px auto;touch-action:none;cursor:pointer;transition:transform .5s,opacity .5s;-webkit-touch-callout:none}
+.wx .wx-hold svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
+.wx .wx-hold .bg{fill:none;stroke:rgba(255,255,255,.22);stroke-width:2.6}
+.wx .wx-hold .fg{fill:none;stroke:#fff;stroke-width:3.2;stroke-linecap:round;stroke-dasharray:100 100;stroke-dashoffset:calc(100 - var(--p,0));filter:drop-shadow(0 0 6px rgba(255,255,255,.8))}
+.wx .wx-hp{position:absolute;inset:9%;border-radius:50%;overflow:hidden;transition:transform .35s,filter .35s;box-shadow:0 18px 50px rgba(0,0,0,.5)}
+.wx .wx-hold.hold .wx-hp{transform:scale(.93);filter:brightness(1.15)}
+.wx .wx-ht{position:absolute;inset:0;display:grid;place-items:center;font:800 20px 'Bricolage Grotesque',sans-serif;text-shadow:0 2px 20px rgba(0,0,0,.8);transition:opacity .3s}
+.wx .wx-hold.hold .wx-ht{opacity:0}
+.wx .wx-hold.gone{opacity:0;transform:scale(.5);pointer-events:none;position:absolute;height:0;overflow:hidden}
+.wx .wx-state{font:800 clamp(40px,12vw,62px)/1 'Bricolage Grotesque',sans-serif;letter-spacing:-.035em;margin-bottom:12px;text-shadow:0 8px 50px rgba(0,0,0,.4)}
+.wx .wx-chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:16px}
+.wx .wx-chips i{font:700 13px 'Figtree',sans-serif;font-style:normal;padding:8px 13px;border-radius:99px;background:rgba(255,255,255,.17);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+
+/* ---- Final ---- */
+.wx .wx-score{display:flex;align-items:baseline;justify-content:center;gap:8px}
+.wx .wx-score b{font:800 64px/1 'Bricolage Grotesque',sans-serif;letter-spacing:-.04em}
+.wx .wx-score span{font:600 17px 'Figtree',sans-serif;opacity:.85}
+.wx .wx-quad{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.wx .wx-qc{position:relative;aspect-ratio:1;border-radius:22px;overflow:hidden;border:0;padding:0;color:#fff;box-shadow:0 16px 40px rgba(0,0,0,.5);transition:transform .3s;background:#111}
+.wx .wx-qc:active{transform:scale(.96)}
+.wx .wx-ql{position:absolute;left:0;right:0;bottom:0;padding:34px 12px 11px;text-align:left;background:linear-gradient(0deg,rgba(0,0,0,.82),transparent)}
+.wx .wx-ql span{display:block;font:700 10.5px 'Figtree',sans-serif;letter-spacing:.16em;opacity:.8}
+.wx .wx-ql b{display:block;font:800 16px/1.15 'Bricolage Grotesque',sans-serif;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.wx .wx-acts{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.wx .wx-acts button{font:700 13px 'Figtree',sans-serif;color:#fff;padding:10px 15px;border-radius:99px;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.14);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.wx .wx-acts button:active{transform:scale(.95)}
+
+/* ---- Botón principal, veredicto y confeti de portadas ---- */
+.wx .wx-foot{position:absolute;left:0;right:0;bottom:0;z-index:7;padding:0 22px calc(env(safe-area-inset-bottom,0px) + 22px);display:flex;justify-content:center;pointer-events:none}
+.wx .wx-cta{pointer-events:auto;width:100%;max-width:420px;height:58px;border-radius:99px;border:0;background:#fff;color:#0a0a0d;font:800 17px 'Bricolage Grotesque',sans-serif;letter-spacing:-.01em;box-shadow:0 14px 44px rgba(var(--ac),.6),0 0 0 1px rgba(255,255,255,.4);visibility:hidden;opacity:0;transform:translateY(30px)}
+.wx .wx-cta.show{visibility:visible;animation:wxCta .65s cubic-bezier(.2,1.3,.3,1) both}
+.wx .wx-cta:active{transform:scale(.97)}
+.wx .wx-cta.ghost{background:rgba(255,255,255,.16);color:#fff;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
+.wx .wx-vd{position:absolute;left:0;right:0;top:17%;z-index:6;text-align:center;pointer-events:none;opacity:0;padding:0 20px}
+.wx .wx-vd.show{animation:wxVd 1.7s cubic-bezier(.2,1.2,.3,1) both}
+.wx .wx-vd b{display:block;font:800 clamp(46px,14vw,76px)/1 'Bricolage Grotesque',sans-serif;letter-spacing:-.04em;text-shadow:0 6px 50px rgba(0,0,0,.55)}
+.wx .wx-vd.no b{color:#ffe3e7}
+.wx .wx-vd span{display:block;margin-top:8px;font:700 17px 'Figtree',sans-serif;text-shadow:0 2px 24px rgba(0,0,0,.7)}
+.wx .wx-burst{position:absolute;inset:0;z-index:5;pointer-events:none;overflow:hidden}
+.wx .wx-bp{position:absolute;left:50%;top:36%;border-radius:8px;overflow:hidden;box-shadow:0 8px 24px rgba(0,0,0,.45)}
+.wx .wx-bp img{width:100%;height:100%;object-fit:cover;display:block}
+
+/* ---- Animaciones ---- */
+@keyframes wxIn{from{opacity:0}to{opacity:1}}
+@keyframes wxStIn{from{opacity:0;transform:scale(.94) translateY(28px);filter:blur(12px)}to{opacity:1;transform:none;filter:blur(0)}}
+@keyframes wxStOut{from{opacity:1;transform:none;filter:blur(0)}to{opacity:0;transform:scale(1.09);filter:blur(14px)}}
+@keyframes wxUp{from{opacity:0;transform:translateY(30px) scale(.96);filter:blur(6px)}to{opacity:1;transform:none;filter:blur(0)}}
+@keyframes wxDrift{from{transform:scale(1.12) translate3d(-2%,-1%,0)}to{transform:scale(1.28) translate3d(3%,2%,0)}}
+@keyframes wxBlob{from{transform:translate3d(0,0,0) scale(1)}to{transform:translate3d(14vmax,10vmax,0) scale(1.18)}}
+@keyframes wxSheen{0%{transform:translateX(-45%)}60%,100%{transform:translateX(45%)}}
+@keyframes wxPop{0%{transform:scale(.8)}55%{transform:scale(1.12)}100%{transform:scale(1)}}
+@keyframes wxEq{0%,100%{height:22%}50%{height:92%}}
+@keyframes wxBar{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+@keyframes wxCta{from{opacity:0;transform:translateY(30px) scale(.94)}to{opacity:1;transform:none}}
+@keyframes wxVd{0%{opacity:0;transform:scale(.4) translateY(20px)}14%{opacity:1;transform:scale(1.1)}24%{transform:scale(1)}80%{opacity:1}100%{opacity:0;transform:scale(1.06) translateY(-26px)}}
+@keyframes wxFlash{from{opacity:1}to{opacity:0}}
+@keyframes wxShake{0%,100%{transform:none}15%{transform:translateX(-12px)}35%{transform:translateX(10px)}55%{transform:translateX(-7px)}75%{transform:translateX(4px)}}
+@keyframes wxShakeX{0%,100%{transform:none}20%{transform:translateX(-8px)}45%{transform:translateX(7px)}70%{transform:translateX(-4px)}}
+@keyframes wxMq{from{transform:translateY(0)}to{transform:translateY(-50%)}}
+
+@media (prefers-reduced-motion:reduce){
+  .wx .wx-mtrack,.wx .wx-blob,.wx .wx-sheen,.wx .wx-layer>img{animation:none}
+  .wx .wx-st.in,.wx .wx-st.out{animation-duration:.01s}
+}
+@media (min-width:700px){.wx .wx-tc{width:150px;height:150px;margin:-75px 0 0 -75px}.wx .wx-tc.t0{transform:translate(-110px,10px) rotate(-10deg)}.wx .wx-tc.t2{transform:translate(110px,10px) rotate(10deg)}.wx .wx-trio{height:180px}}
+
+.wx.vdon .wx-st:not(.out) .wx-h,.wx.vdon .wx-st:not(.out) .wx-k{visibility:hidden}
+.wx .wx-title{line-height:.96}
