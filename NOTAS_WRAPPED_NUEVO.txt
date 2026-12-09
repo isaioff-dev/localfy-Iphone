@@ -1,0 +1,30 @@
+WRAPPED NUEVO (diseño Wrapped_2026) - archivos cambiados: web/wrapped.js y web/wrapped.css
+- Reemplaza las 9 diapositivas viejas por 3 escenas animadas: apertura con portadas, ranking top 5 (géneros; si no hay género, artistas) y canción #1.
+- Interactivo: toca los lados = escena anterior/siguiente, centro = pausa, mantén = pausa mientras sostienes, desliza, barra de tiempo, botones de escena, toca un género para ver su %, toca la portada para reproducir la canción, guardar tarjeta PNG.
+- Aparece 5 días después del cierre: 5 abril, 5 julio, 5 octubre y 5 enero (año anterior completo). El recuento sigue contando hasta el último día del periodo.
+
+FASE 1 (escenas): ahora son 7 escenas: Apertura, Minutos (con comparación vs periodo anterior), Ranking de géneros, Top 5 canciones, Artista #1, Horario y rachas, Canción #1.
+- Toca la portada de una canción o del artista para reproducirla. La barra de arriba son segmentos por escena (toca uno para saltar).
+- Los Wrapped de periodos ya calculados antes omiten solas las escenas para las que no hay datos guardados.
+
+FASE 2
+- Música de fondo: suena un fragmento de tu canción #1 con fade (botón Música para apagarla; se recuerda). No se mezcla si ya suena otra cosa y no cuenta como escucha.
+- Compartir escena: genera una imagen 1080x1920 de la escena que estás viendo y abre el menú de compartir (si no existe, la descarga). "Tarjeta" sigue siendo la tarjeta resumen de antes.
+- Comparar con amigos: al abrir tu Wrapped se publica un resumen (minutos, top 5 canciones/artistas/géneros, hora pico, racha) en Firebase: wrappedPub/<usuario>/<periodo>. Solo tus amigos pueden leerlo. Se compara con quien también lo haya abierto. Muestra % de compatibilidad y coincidencias.
+- Cambios en: web/wrapped.js, web/wrapped.css, src/bridge/social.js, src/bridge/index.js.
+- Si tus reglas de Firebase solo permiten nodos conocidos, agrega el nodo wrappedPub (igual que weekStats).
+
+FASE 3 (todo lo que faltaba del Wrapped)
+- Ahora son hasta 14 escenas: Apertura, Minutos, Géneros, Top 5 canciones, Top artistas (con portadas), Artista #1, Playlists top, Edad musical, Horario y rachas, Estado sonoro (binoculares), Canción #1, Resumen en 4 portadas, Sobre de cartas y Tarjeta final. Las que no tienen datos (por ejemplo playlists o edad musical) se omiten solas.
+- Edad musical: año promedio de tus canciones (usa el año de los metadatos; hace falta que al menos el 30% de lo escuchado lo tenga) + 16. Es una estimación.
+- Playlists top: tiempo escuchado de las canciones de cada una de tus playlists en el periodo.
+- Estado sonoro: Explorador, Fan fiel, Vigía nocturno, Observador de fin de semana, Guardián de clásicos, Vigía constante o Atento al horizonte, según tus datos.
+- Resumen en 4: artista, canción, álbum y playlist #1 (si no tienes playlists escuchadas, el género #1). No hay podcasts en LocalFy.
+- Sobre de cartas: se abre solo y voltea 5 cartas (canción, artista, hora pico, racha, descubrimiento). Toca cualquier carta para verla.
+- Tarjeta final con botones Guardar tarjeta y Video para historias.
+- Botón Video: crea un video de unos 30 s (720x1280) con todas las escenas y lo comparte o lo descarga. Sin audio. Usa MP4 si el aparato lo permite y si no WebM. Puede tardar un poco.
+- Compartir escena funciona con todas las escenas nuevas.
+- Los Wrapped de periodos ya cerrados se recalculan solos con tu historial para tener las escenas nuevas.
+- Aviso al desbloquear: franja arriba de la app (Ver / cerrar) cuando hay un Wrapped nuevo sin abrir, y aviso del sistema si el aparato lo permite (botón "Avisarme cuando se desbloquee" en la pantalla Wrapped).
+- Cuenta regresiva en vivo (días, horas, minutos y segundos) en "Próximo Wrapped".
+- Cambios en: web/wrapped.js y web/wrapped.css (iguales en iPhone y Android).

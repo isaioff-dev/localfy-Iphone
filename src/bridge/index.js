@@ -18,6 +18,7 @@ import { parseLrc } from './lrc.js';
 import { getColor } from './color.js';
 import { createOverrides } from './overrides.js';
 import { createLrclib } from './lrclib.js';
+import { createTranslate } from './translate.js';
 import { createDeezer } from './deezer.js';
 import { createSocial } from './social.js';
 import { initMedia, bgStatus, bgRequest, shareWhatsApp, keepAwake, shareImage, notifyMessage, clearMsgNotif, messageWatch, onOpenChat } from './media.js';
@@ -88,6 +89,7 @@ const overrides = createOverrides({
   onChange: () => pushLibrary()
 });
 const lrclib = createLrclib({ parseLrc });
+const translator = createTranslate();   // letras traducidas al español
 // FASE 9: canciones propias del teléfono (se quedan en el aparato; no pasan por Tigris, Deezer ni Firebase)
 const locals = createLocals();
 // Lo que ve la pantalla = canciones + datos de Deezer (solo huecos, más la foto del artista) + ediciones del usuario (mandan sobre todo)
@@ -98,7 +100,7 @@ const deezer = createDeezer({
   onUpdate: (list) => { try { cb.meta(list); } catch { /* la pantalla aún no está lista */ } }
 });
 const deezerOn = () => (state.deezer !== undefined ? state.deezer : state.itunes) !== false;
-const view = (list) => overrides.apply(deezer.apply(list).concat(locals.tracks()));
+const view = (list) => overrides.apply(deezer.apply(list.concat(locals.tracks())));   // las canciones del teléfono también se completan con Deezer
 const social = createSocial({
   getConfig: () => ({ databaseURL: (state.social && state.social.url) || socialBundled.databaseURL || '' }),
   getSession: () => state.social || null,
@@ -131,7 +133,7 @@ async function rescan(force) {
       lastRaw = r.tracks;
     } else lastRaw = [];
     emitLibrary({ tracks: view(lastRaw), folders: [], partial: false, driveError });
-    deezer.enqueue(lastRaw);          // Deezer completa en segundo plano lo que falte (artista, álbum, género, año, portada, foto del artista)
+    deezer.enqueue(lastRaw.concat(locals.tracks()));          // Deezer completa en segundo plano lo que falte (artista, álbum, género, año, portada, foto del artista)
   } catch (e) {
     emitLibrary({ tracks: view(lastRaw), folders: [], partial: false, driveError: String((e && e.message) || e) });
   }
@@ -171,7 +173,7 @@ const ready = (async () => {
   importBundledB2();
   await initCovers();
   window.lfCoverUrl = coverUrl;
-  await Promise.all([b2.init(), overrides.init(), lrclib.init(), deezer.init(), social.init(), locals.init()]);
+  await Promise.all([b2.init(), overrides.init(), lrclib.init(), translator.init(), deezer.init(), social.init(), locals.init()]);
   window.lfLocalUrl = locals.url;
   overrides.sync(true).catch(noop);   // baja las ediciones globales (las de otros aparatos y amigos)
   social.resume().catch(noop);        // retoma la sesión de amigos guardada (comprueba en segundo plano)
@@ -237,7 +239,7 @@ const api = {
     await ready;
     const raw = b2.cached();
     lastRaw = raw;
-    setTimeout(() => deezer.enqueue(raw), 4000);
+    setTimeout(() => deezer.enqueue(raw.concat(locals.tracks())), 4000);
     setTimeout(() => { if (b2.enabled()) rescan(); }, 80);
     return { folders: [], tracks: view(raw), b2: await publicB2({ fast: true }) };
   },
@@ -252,7 +254,7 @@ const api = {
   localAddSongs: async () => {
     await ready;
     const r = await locals.addSongs((i, n) => toast(n > 1 ? `Añadiendo ${i} de ${n}…` : 'Añadiendo canción…'));
-    if (r.added) pushLibrary();
+    if (r.added) { pushLibrary(); deezer.enqueue(locals.tracks()); }
     return r;
   },
   localRemoveSong: async (id) => { await ready; const ok = await locals.removeSong(String(id || '')); if (ok) pushLibrary(); return ok; },
@@ -318,6 +320,8 @@ const api = {
     try { if (typeof a.ref === 'string' && a.ref.startsWith('b2:')) return await b2.fetchText(a.ref.slice(3)); } catch { /* sin letra propia */ }
     return '';
   },
+  // Traduce una letra (lista de líneas) al español → { same: true } si ya está en español, o { lines: [...] }
+  translateLyrics: async (arg) => { await ready; return translator.lyrics((arg && arg.lines) || []); },
   pickLrc: () => pickText('.lrc,.txt,text/plain'),
   editTrack: async (id, fields) => {
     await ready;
@@ -346,13 +350,15 @@ const api = {
     try { return await deezer.artist(String(name || ''), Array.isArray(owned) ? owned.map(String).slice(0, 2000) : []); }
     catch (e) { return { found: false, error: String((e && e.message) || e) }; }
   },
+  // Busca una canción en Deezer al momento (editor) → { artist, album, albumArtist, year, genre, track } | null | { error: true }
+  deezerFill: async (q) => { await ready; try { return await deezer.lookupNow(q || {}); } catch { return { error: true }; } },
   deezerStatus: async () => { await ready; return deezer.status(); },
   // Vuelve a buscar en Deezer lo que quedó «sin resultado», sin esperar los 7 días
   deezerRetry: async () => {
     await ready;
     if (!deezerOn()) return { ...deezer.status(), cleared: 0 };
     const raw = lastRaw && lastRaw.length ? lastRaw : b2.cached();
-    const cleared = deezer.retryMissing(raw);
+    const cleared = deezer.retryMissing(raw.concat(locals.tracks()));
     return { ...deezer.status(), cleared };
   },
   deezerEnable: async (on) => { await ready; state.deezer = !!on; saveNow(); rescan(); return deezer.status(); },
@@ -386,6 +392,8 @@ const api = {
   socialPublishPlaylists: wrapSocial((list) => social.publishPlaylists(list)),
   socialWeekStats: wrapSocial((n) => social.weekStatsGet(n)),
   socialWeekStatsPublish: wrapSocial((m) => social.weekStatsPublish(m)),
+  socialWrappedPubPut: wrapSocial((k, d) => social.wrappedPubPut(k, d)),
+  socialWrappedPubGet: wrapSocial((n, k) => social.wrappedPubGet(n, k)),
   socialWrappedGet: wrapSocial(() => social.wrappedGet()),
   socialWrappedPut: wrapSocial((sub, data) => social.wrappedPut(sub, data)),
   socialSyncTs: wrapSocial(() => social.syncTs()),
@@ -432,7 +440,7 @@ if (Capacitor.isNativePlatform()) {
     App.minimizeApp ? App.minimizeApp() : App.exitApp();
   });
   // Al salir de la app se guarda todo (ediciones, letras, Deezer y chats)
-  const flushAll = () => { saveNow(); try { social.flush(); lrclib.flush(); deezer.flush(); overrides.flush(); } catch { /* no crítico */ } };
+  const flushAll = () => { saveNow(); try { social.flush(); lrclib.flush(); translator.flush(); deezer.flush(); overrides.flush(); } catch { /* no crítico */ } };
   App.addListener('pause', flushAll);
   // Enlace compartido: localfy://song/<id>  (lo abre la página del enlace; solo funciona dentro de la app)
   const openSongLink = (url) => {

@@ -238,7 +238,7 @@ export function createSocial({ getConfig, getSession, setSession, onEvent }) {
       const [fr, out] = await Promise.all([db('GET', `friends/${name}`), db('GET', `outgoing/${name}`)]);
       for (const f of Object.keys(fr || {})) await db('DELETE', `friends/${f}/${name}`);
       for (const t of Object.keys(out || {})) await db('DELETE', `requests/${t}/${name}`);
-      for (const node of ['friends', 'requests', 'inbox', 'presence', 'outgoing', 'profileInfo', 'profileImg', 'profilePl', 'wrapped', 'usersync', 'weekStats']) await db('DELETE', `${node}/${name}`);
+      for (const node of ['friends', 'requests', 'inbox', 'presence', 'outgoing', 'profileInfo', 'profileImg', 'profilePl', 'wrapped', 'usersync', 'weekStats', 'wrappedPub']) await db('DELETE', `${node}/${name}`);
       await db('DELETE', `users/${name}`);
     } catch (e) { startLoops(); throw e; }
     if (store && store.users) { delete store.users[name]; saveSoon(); }
@@ -680,6 +680,34 @@ export function createSocial({ getConfig, getSession, setSession, onEvent }) {
     return true;
   }
 
+
+  // ---------- Resumen del Wrapped para comparar con amigos ----------
+  // wrappedPub/<usuario>/<periodo: AAAA-Q1|Q2|Q3|Y> = { u, m: minutos, p: reproducciones, h: hora pico, s: racha, ts: [[título, artista, veces]...], ta: [[artista, min]...], g: [[género, %]...] }
+  // Se publica al abrir tu Wrapped de ese periodo; solo tus amigos pueden leerlo.
+  const PUB_RE = /^\d{4}-(Q[1-3]|Y)$/;
+  function cleanPub(w) {
+    if (!w || typeof w !== 'object') return null;
+    const ts = arr(w.ts).slice(0, 5).map((r) => { r = arr(r); const t = str(r[0], 200); return t ? [t, str(r[1], 200), num(r[2], 99999)] : null; }).filter(Boolean);
+    const ta = arr(w.ta).slice(0, 5).map((r) => { r = arr(r); const n = str(r[0], 200); return n ? [n, num(r[1], 999999)] : null; }).filter(Boolean);
+    const g = arr(w.g).slice(0, 5).map((r) => { r = arr(r); const n = str(r[0], 80); return n ? [n, num(r[1], 100)] : null; }).filter(Boolean);
+    return { u: num(w.u, 9e15), m: num(w.m, 9999999), p: num(w.p, 9999999), h: num(w.h, 23), s: num(w.s, 9999), ts, ta, g };
+  }
+  async function wrappedPubPut(key, data) {
+    if (!me) return false;
+    if (!PUB_RE.test(String(key || ''))) throw new Error('Periodo no válido.');
+    const w = cleanPub(data); if (!w || !w.m) return false;
+    await db('PUT', `wrappedPub/${me}/${key}`, w);
+    return true;
+  }
+  async function wrappedPubGet(nameIn, key) {
+    if (!me) throw new Error('Inicia sesión primero.');
+    const name = cleanName(nameIn);
+    if (!NAME_RE.test(name)) throw new Error('Nombre de usuario no válido.');
+    if (!PUB_RE.test(String(key || ''))) throw new Error('Periodo no válido.');
+    if (name !== me && !people.friends.includes(name)) throw new Error('Solo puedes comparar con tus amigos.');
+    return cleanPub(await db('GET', `wrappedPub/${name}/${key}`));
+  }
+
   // ---------- Wrapped en la nube (historial de escucha de cada cuenta) ----------
   // wrapped/<usuario>/{log/<AAAA-MM>, meta, first, seen, start}. El cálculo del Wrapped se hace en el aparato con este historial.
   const WRAP_SUB = /^(meta|first|seen|start|log\/\d{4}-\d{2})$/;
@@ -739,7 +767,7 @@ export function createSocial({ getConfig, getSession, setSession, onEvent }) {
   return {
     init, resume, stop, flush, configChanged, snapshot,
     register, login, logout, addFriend, respond, removeFriend, send, history, markRead, setNowPlaying, setSharing,
-    getProfile, saveProfile, setImage, publishPlaylists, weekStatsGet, weekStatsPublish, wrappedGet, wrappedPut, syncTs, syncAll, syncPush, recover, changePassword, newRecoveryCode, deleteAccount, cancelRequest,
+    getProfile, saveProfile, setImage, publishPlaylists, weekStatsGet, weekStatsPublish, wrappedPubPut, wrappedPubGet, wrappedGet, wrappedPut, syncTs, syncAll, syncPush, recover, changePassword, newRecoveryCode, deleteAccount, cancelRequest,
     isLogged: () => !!me
   };
 }

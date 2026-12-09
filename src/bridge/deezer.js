@@ -5,7 +5,7 @@
 //  3) Catálogo de un artista (para su perfil): últimos lanzamientos y álbumes que no tienes.
 // Todo se pide desde el programa (no desde la pantalla), de forma pausada, y se guarda en el teléfono:
 // cada canción se consulta una sola vez; las que no se encuentran se reintentan a los 7 días.
-// Las canciones que están solo en el teléfono NO se consultan (su título/artista no sale del aparato).
+// Las canciones del teléfono SÍ se consultan (se envía su título y artista a Deezer para completar lo que falte).
 import { http, NetError } from './http.js';
 import { kvGet, kvSet } from './store.js';
 import { saveCover, hasCover, coverRef } from './covers.js';
@@ -323,6 +323,16 @@ export function createDeezer({ getColor, isOn, onUpdate, base = BASE, gap = GAP_
     return r;
   }
 
+  // Búsqueda inmediata de UNA canción (botón «Rellenar con Deezer» del editor). No necesita que haya artista.
+  async function lookupNow(q) {
+    const r = await findTrack({ title: q.title, artist: q.artist, album: q.album, duration: q.duration || 0 });
+    if (!r) return null;
+    const alb = r.album && r.album.id ? await getAlbum(r.album.id, true) : null;
+    let track = 0;
+    try { const tr = await api('/track/' + encodeURIComponent(r.id), true); track = parseInt(tr && tr.track_position, 10) || 0; } catch (e) { if (e instanceof NetError) throw e; }
+    return { artist: (r.artist && r.artist.name) || '', album: (alb && alb.title) || (r.album && r.album.title) || '', albumArtist: alb ? alb.artist : '', year: alb ? alb.year : 0, genre: alb ? alb.genre : '', track };
+  }
+
   async function doSong(k, q) {
     const c = load();
     const pk = photoKey(q.artist);
@@ -532,7 +542,7 @@ export function createDeezer({ getColor, isOn, onUpdate, base = BASE, gap = GAP_
     return n;
   }
 
-  return { init, enqueue, apply, artist, status, flush, flushOut, retryMissing, pending: () => queue.size + aqueue.size, wake: () => { if (queue.size || aqueue.size) run(); } };
+  return { init, enqueue, apply, lookupNow, artist, status, flush, flushOut, retryMissing, pending: () => queue.size + aqueue.size, wake: () => { if (queue.size || aqueue.size) run(); } };
 }
 
 // Qué se puede rellenar: solo lo que a la canción le falta (la foto del artista siempre se adjunta).

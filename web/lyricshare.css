@@ -22,3 +22,20 @@
 .cm-lyr-f b{font-weight:800}
 .cm-lyr-pl{margin-left:auto;width:26px;height:26px;border-radius:50%;background:rgba(0,0,0,.35);display:grid;place-items:center;flex:none}
 .cm-lyr-pl svg{width:14px;height:14px;fill:#fff}
+
+/* ===== Letra en pantalla grande: sin efectos (sin zoom, desenfoque, desvanecido ni brillo). Solo cambia el color de la línea actual ===== */
+#fs:not([hidden]){animation:none}
+#fs .fs-lyr p,#fs .fs-lyr p.cur,#fs .fs-lyr p.past{transform:none!important;filter:none!important;opacity:1!important;text-shadow:none!important;transition:color .2s}
+#fs .fs-lyr p.past{color:rgba(255,255,255,.35)}
+
+/* ===== Traducción de la letra (español) ===== */
+.lyr-box p .tr,.fs-lyr p .tr{display:block;font-weight:600;font-size:.62em;line-height:1.25;margin-top:3px;color:inherit;opacity:.72}
+.lyr-box.plain p .tr{font-size:.9em}
+.lyr-links a.tr-btn.on{opacity:1;text-decoration:underline;text-underline-offset:3px}
+#fs .fs-tr{position:absolute;right:112px;top:8px;z-index:3;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:rgba(0,0,0,.35);color:#fff;border:0;padding:0;font-weight:800;font-size:13px;line-height:1;letter-spacing:.02em;opacity:.85}
+#fs .fs-tr.on{background:#fff;color:#000;opacity:1}
+#fs .fs-tr:active{transform:scale(.9)}
+@media (max-width:900px){#fs .fs-tr{top:12px;width:44px;height:44px;right:122px}}
+
+/* ===== Portada de playlist: se toca para cambiarla ===== */
+.cover.cover-edit{cursor:pointer}

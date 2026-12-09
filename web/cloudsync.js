@@ -41,13 +41,14 @@
     },
     playlists: {
       keys: ['playlists'],
-      read: () => { const o = {}; for (const p of S.playlists || []) if (p && p.id) o[p.id] = { n: String(p.name || ''), i: (p.ids || []).slice(), c: Number(p.created) || 0 }; return o; },
-      norm: (v) => ({ n: str(v && v.n, 80) || 'Playlist', i: asList(v && v.i).filter((x) => typeof x === 'string' && x).slice(0, 5000), c: Number(v && v.c) || 0 }),
+      read: () => { const o = {}; for (const p of S.playlists || []) if (p && p.id) o[p.id] = { n: String(p.name || ''), i: (p.ids || []).slice(), c: Number(p.created) || 0, ...(validCover(p.cv) ? { v: p.cv } : {}) }; return o; },
+      norm: (v) => ({ n: str(v && v.n, 80) || 'Playlist', i: asList(v && v.i).filter((x) => typeof x === 'string' && x).slice(0, 5000), c: Number(v && v.c) || 0, v: validCover(v && v.v) ? v.v : '' }),
       apply: (o) => {
         const old = new Map((S.playlists || []).map((p) => [p.id, p]));
         const list = Object.keys(o).map((id) => {
           const p = old.get(id) || { id };
           p.name = o[id].n; p.ids = o[id].i.slice(); p.created = o[id].c || p.created || 0;
+          if (o[id].v) p.cv = o[id].v; else delete p.cv;
           return p;
         });
         list.sort((a, b) => (a.created || 0) - (b.created || 0));

@@ -7,7 +7,10 @@ function rewrite(url) {
   const m = /^https:\/\/(api\.deezer\.com|lrclib\.net)(\/.*)?$/i.exec(String(url));
   if (!m) return url;
   const p = proxyBase();
-  if (!p) throw new Error('Falta la URL del Worker proxy (Deezer/LRCLIB)');
+  if (!p) {
+    if (m[1].toLowerCase() === 'lrclib.net') return String(url);   // sin Worker: LRCLIB se intenta directo (admite CORS); Deezer sí necesita el Worker
+    throw new Error('Falta la URL del Worker proxy (Deezer)');
+  }
   return p + (m[1].toLowerCase() === 'lrclib.net' ? '/lrclib' : '/deezer') + (m[2] || '/');
 }
 const FORBIDDEN = /^(user-agent|host|content-length|connection|origin|referer|cookie|accept-encoding)$/i;
@@ -22,7 +25,9 @@ export const CapacitorHttp = {
       const method = String(o.method || 'GET').toUpperCase();
       const init = { method, headers, signal: ctl.signal, cache: 'no-store' };
       if (o.data !== undefined && method !== 'GET' && method !== 'HEAD') init.body = typeof o.data === 'string' ? o.data : JSON.stringify(o.data);
-      const r = await fetch(rewrite(via.url), init);
+      const target = rewrite(via.url);
+      if (target === via.url && /^https:\/\/lrclib\.net\//i.test(target)) delete headers['Lrclib-Client'];   // directo: sin cabeceras raras para no exigir permiso previo (CORS)
+      const r = await fetch(target, init);
       const buf = await r.arrayBuffer();
       const h = {}; r.headers.forEach((v, k) => { h[k] = v; });
       return { status: r.status, headers: h, url: r.url, data: b64(buf) };

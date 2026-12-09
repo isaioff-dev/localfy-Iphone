@@ -188,7 +188,7 @@ const S = {
   canvasEnabled: true, lrclib: true, deezer: true, volume: 0.8, muted: false, shuffle: false, repeat: 'off', panel: null,
   scan: null, loaded: false
 };
-const PERSIST = ['likes', 'playlists', 'recents', 'plays', 'log', 'logMeta', 'firstSeen', 'wrapped', 'wrappedSeen', 'logStart', 'wrappedOwner', 'canvasTrack', 'canvasAlbum', 'lcvTrack', 'lcvAlbum', 'canvasEnabled', 'lrclib', 'deezer', 'cs', 'csOwner', 'coverTrack', 'coverAlbum', 'coverArtist', 'streamMode', 'streamFor', 'volume', 'muted', 'shuffle', 'repeat', 'panel', 'albumsView', 'keepAwake', 'fx', 'msgNotif', 'season', 'seasonPick'];
+const PERSIST = ['likes', 'playlists', 'recents', 'plays', 'log', 'logMeta', 'firstSeen', 'wrapped', 'wrappedSeen', 'logStart', 'wrappedOwner', 'canvasTrack', 'canvasAlbum', 'lcvTrack', 'lcvAlbum', 'canvasEnabled', 'lrclib', 'deezer', 'cs', 'csOwner', 'coverTrack', 'coverAlbum', 'coverArtist', 'streamMode', 'streamFor', 'volume', 'muted', 'shuffle', 'repeat', 'panel', 'albumsView', 'keepAwake', 'fx', 'msgNotif', 'season', 'seasonPick', 'lyrTr'];
 const saveKeys = debounce((keys) => { const patch = {}; for (const k of keys) patch[k] = S[k]; api.saveState(patch); }, 300);
 const pending = new Set();
 function save(...keys) { keys.forEach((k) => pending.add(k)); saveKeys([...pending]); setTimeout(() => pending.clear(), 400); if (keys.includes('playlists') && window.Profile) window.Profile.playlistsChanged(); if (window.CloudSync) window.CloudSync.changed(keys); }
@@ -421,6 +421,26 @@ const likeBtn = (id, cls) => h('button', {
 });
 
 const findPl = (id) => S.playlists.find((p) => p.id === id) || (window.Mixes ? window.Mixes.find(id) : null);   // «auto:…» = mixes de «Hecho para ti»
+// Portada propia de una playlist: se guarda en p.cv como «#color|data:image/jpeg;base64,…» (igual que las de álbum y canción)
+const plCv = (p) => parseCv(p && p.cv);
+const plCoverSrc = (p, tr) => { const c = plCv(p); return c ? c.data : ((tr || playlistTracks(p)).find((t) => t.cover) || {}).cover; };
+async function changePlaylistCover(pid) {
+  const p = S.playlists.find((x) => x.id === pid);
+  if (!p) return;
+  const f = await pickImage();
+  if (!f) return;
+  try {
+    p.cv = await coverFromFile(f);
+    save('playlists'); renderSidebar(); rerender(true);
+    toast('Portada de la playlist cambiada');
+  } catch { toast('No se pudo usar esa imagen. Prueba con un JPG, PNG o WebP.'); }
+}
+function clearPlaylistCover(pid) {
+  const p = S.playlists.find((x) => x.id === pid);
+  if (!p) return;
+  delete p.cv; save('playlists'); renderSidebar(); rerender(true);
+  toast('Se restauró la portada original');
+}
 function newPlaylistWith(ids) {
   askName({
     title: 'Crear playlist', label: 'Nombre de la playlist', value: 'Mi playlist n.º ' + (S.playlists.length + 1), okLabel: 'Crear',
@@ -585,13 +605,31 @@ function openEditTrack(t) {
   bFind.addEventListener('click', async () => {
     bFind.disabled = true; const old = bFind.textContent; bFind.textContent = 'Buscando…';
     try {
-      const r = await api.getLyrics({ title: fTitle.value.trim() || t.title, artist: t.artist, album: fAlbum.value.trim() || t.album, duration: t.duration || 0, online: true });
+      const r = await api.getLyrics({ title: fTitle.value.trim() || t.title, artist: fArtist.value.trim() || t.artist, album: fAlbum.value.trim() || t.album, duration: t.duration || 0, online: true });
       if (r && r.synced && r.synced.length) { fLrc.value = lrcFromSynced(r.synced); lrcTouched = true; toast('Letra con tiempos encontrada en LRCLIB'); }
       else if (r && r.plain) { fLrc.value = r.plain; lrcTouched = true; toast('Letra sin tiempos encontrada en LRCLIB'); }
       else if (r && r.instrumental) toast('LRCLIB dice que esta canción es instrumental');
       else toast('No se encontró la letra en LRCLIB');
     } catch { toast('No se pudo buscar en LRCLIB (revisa tu internet)'); }
     bFind.disabled = false; bFind.textContent = old;
+  });
+
+  const bDz = h('button', { class: 'btn ghost sm', type: 'button' }, 'Rellenar datos con Deezer');
+  bDz.addEventListener('click', async () => {
+    if (!api.deezerFill) { toast('Esta función no está disponible'); return; }
+    bDz.disabled = true; const old = bDz.textContent; bDz.textContent = 'Buscando…';
+    try {
+      const r = await api.deezerFill({ title: fTitle.value.trim() || t.title, artist: fArtist.value.trim() || t.artist, album: fAlbum.value.trim() || t.album, duration: t.duration || 0 });
+      if (!r) toast('Deezer no encontró esta canción. Prueba corrigiendo el título o el artista.');
+      else if (r.error) toast('No se pudo buscar en Deezer (revisa tu internet)');
+      else {
+        let n = 0;
+        const put = (f, v) => { if (v && !String(f.value).trim()) { f.value = String(v); n++; } };
+        put(fArtist, r.artist); put(fAA, r.albumArtist); put(fAlbum, r.album); put(fYear, r.year); put(fTrack, r.track);
+        toast(n ? `Se rellenaron ${n} ${n === 1 ? 'dato' : 'datos'} con Deezer. Revisa y pulsa Guardar.` : 'No faltaba ningún dato: los campos ya estaban completos');
+      }
+    } catch { toast('No se pudo buscar en Deezer'); }
+    bDz.disabled = false; bDz.textContent = old;
   });
 
   const cvBox = h('div', { class: 'ed-cover' });
@@ -615,6 +653,7 @@ function openEditTrack(t) {
     field('Artista del álbum', fAA),
     field('Nombre del álbum', fAlbum),
     h('div', { class: 'ed-row' }, field('Año', fYear), field('N.º de pista', fTrack)),
+    h('div', { class: 'ed-btns' }, bDz),
     h('div', { class: 'ed-l', style: { marginTop: '14px' } }, 'Letra (LRC)'),
     fLrc,
     h('div', { class: 'ed-btns' }, bImport, bFind),
@@ -785,7 +824,7 @@ function artistTile(ar) {
 }
 function playlistTile(p) {
   const tr = playlistTracks(p);
-  return tile({ title: p.name, sub: 'Playlist • ' + plural(tr.length, 'canción', 'canciones'), cover: (tr.find((t) => t.cover) || {}).cover, seed: p.name,
+  return tile({ title: p.name, sub: 'Playlist • ' + plural(tr.length, 'canción', 'canciones'), cover: plCoverSrc(p, tr), seed: p.name,
     onOpen: () => openPlaylist(p.id), onPlay: () => tr.length && playTracks(tr, 0), onMenu: (e) => collectionMenu(e, tr, { playlist: p }) });
 }
 
@@ -813,7 +852,7 @@ function collectionMenu(e, tracks, { album, playlist, liked, artist, auto } = {}
     items.push({ sep: true }, { label: 'Escribir ruta de canvas (Tigris) para el álbum…', icon: 'video', onClick: () => assignCanvasLink('album', album.tracks[0]) }, { label: 'Canvas del teléfono para todo el álbum (solo local)…', icon: 'video', onClick: () => assignCanvas('album', album.tracks[0]) });
     if (S.canvasAlbum[album.key] || S.lcvAlbum[album.key]) items.push({ label: 'Quitar canvas del álbum', icon: 'close', onClick: () => clearCanvas(album.tracks[0]) });
   }
-  if (playlist) items.push({ sep: true }, { label: 'Agregar canciones…', icon: 'plus', onClick: () => openAddSongs(playlist.id) }, { label: 'Cambiar nombre', icon: 'edit', onClick: () => renamePlaylist(playlist.id) }, { label: 'Eliminar playlist', icon: 'trash', onClick: () => deletePlaylist(playlist.id) });
+  if (playlist) items.push({ sep: true }, { label: 'Agregar canciones…', icon: 'plus', onClick: () => openAddSongs(playlist.id) }, { label: 'Cambiar nombre', icon: 'edit', onClick: () => renamePlaylist(playlist.id) }, { label: 'Cambiar portada…', icon: 'edit', onClick: () => changePlaylistCover(playlist.id) }, ...(playlist.cv ? [{ label: 'Quitar portada personalizada', icon: 'close', onClick: () => clearPlaylistCover(playlist.id) }] : []), { label: 'Eliminar playlist', icon: 'trash', onClick: () => deletePlaylist(playlist.id) });
   showMenu(e.clientX, e.clientY, items);
 }
 
@@ -1062,7 +1101,7 @@ function viewHome() {
   const rec = recentAlbums();
   const used = new Set();
   for (const al of rec) { if (quick.length >= 8) break; used.add(al.key); quick.push(quickItem({ title: al.name, cover: coverEl(al.cover, '', al.name), onOpen: () => openAlbum(al.key), onPlay: () => playTracks(al.tracks, 0) })); }
-  for (const p of S.playlists) { if (quick.length >= 8) break; const tr = playlistTracks(p); quick.push(quickItem({ title: p.name, cover: coverEl((tr.find((t) => t.cover) || {}).cover, '', p.name), onOpen: () => openPlaylist(p.id), onPlay: () => tr.length && playTracks(tr, 0) })); }
+  for (const p of S.playlists) { if (quick.length >= 8) break; const tr = playlistTracks(p); quick.push(quickItem({ title: p.name, cover: coverEl(plCoverSrc(p, tr), '', p.name), onOpen: () => openPlaylist(p.id), onPlay: () => tr.length && playTracks(tr, 0) })); }
   const newest = albumList().sort((a, b) => b.added - a.added);
   for (const al of newest) { if (quick.length >= 8) break; if (used.has(al.key)) continue; used.add(al.key); quick.push(quickItem({ title: al.name, cover: coverEl(al.cover, '', al.name), onOpen: () => openAlbum(al.key), onPlay: () => playTracks(al.tracks, 0) })); }
   const page = h('div', { class: 'page' },
@@ -1290,10 +1329,11 @@ function viewPlaylist(isLikedView) {
   const p = isLikedView ? { id: 'liked', name: 'Canciones que te gustan' } : findPl(route.arg);
   if (!p) return h('div', { class: 'empty-note' }, 'No se encontró esta playlist.');
   const tracks = isLikedView ? likedTracks() : playlistTracks(p);
-  const cov = isLikedView ? specialCover('liked') : coverEl((tracks.find((t) => t.cover) || {}).cover, '', p.name);
+  const cov = isLikedView ? specialCover('liked') : coverEl(plCoverSrc(p, tracks), '', p.name);
   cov.style.width = cov.style.height = '232px';
+  if (!isLikedView && !p.auto) { cov.classList.add('cover-edit'); cov.title = 'Cambiar portada'; cov.addEventListener('click', () => changePlaylistCover(p.id)); }
   const page = h('div', { class: 'page' },
-    hero({ kind: p.auto ? 'Hecho para ti' : 'Playlist', title: p.name, cover: cov, color: isLikedView ? '#4a3aa8' : (tracks.find((t) => t.color) || {}).color,
+    hero({ kind: p.auto ? 'Hecho para ti' : 'Playlist', title: p.name, cover: cov, color: isLikedView ? '#4a3aa8' : (plCv(p) && plCv(p).color) || (tracks.find((t) => t.color) || {}).color,
       sub: [plural(tracks.length, 'canción', 'canciones'), tracks.length ? dot() : null, tracks.length ? fmtTotal(tracks.reduce((s, t) => s + t.duration, 0)) : null],
       onTitle: isLikedView || p.auto ? null : () => renamePlaylist(p.id) }),
     playHeader(tracks, isLikedView ? null : p.auto ? [
@@ -1467,7 +1507,7 @@ function renderSidebar() {
       onMenu: (e) => collectionMenu(e, lk, { liked: true }) }));
     for (const p of S.playlists.slice().reverse()) {
       const tr = playlistTracks(p);
-      list.append(libItem({ cover: small(coverEl((tr.find((t) => t.cover) || {}).cover, '', p.name)), title: p.name, sub: 'Playlist • ' + plural(tr.length, 'canción', 'canciones'),
+      list.append(libItem({ cover: small(coverEl(plCoverSrc(p, tr), '', p.name)), title: p.name, sub: 'Playlist • ' + plural(tr.length, 'canción', 'canciones'),
         active: route.name === 'playlist' && route.arg === p.id, onClick: () => openPlaylist(p.id), onMenu: (e) => collectionMenu(e, tr, { playlist: p }) }));
     }
     if (!S.playlists.length) list.append(h('div', { class: 'empty-lib' }, 'Crea tu primera playlist con el botón +.'));
@@ -1842,9 +1882,9 @@ const canvasReady = () => !!(cvSrc && cvActive);
 // ============================================================
 //  Letras
 // ============================================================
-const L = { id: null, synced: null, plain: null, idx: -1, loading: false, inst: false, src: '' };
+const L = { id: null, synced: null, plain: null, idx: -1, loading: false, inst: false, src: '', tr: null, trTok: 0 };
 async function loadLyricsFor(t) {
-  L.id = t.id; L.synced = null; L.plain = null; L.idx = -1; L.loading = false; L.inst = false; L.src = '';
+  L.id = t.id; L.synced = null; L.plain = null; L.idx = -1; L.loading = false; L.inst = false; L.src = ''; L.tr = null; L.trTok++;
   const online = S.lrclib !== false;                       // letras en línea (LRCLIB)
   const own = t.lrcEdited || (t.remote ? !!t.lrc : !!(t.hasLyrics || t.path)); // letra propia (editada, .lrc al lado o dentro del archivo)
   if (!own && !online) { renderLyricBoxes(); return; }
@@ -1862,15 +1902,40 @@ async function loadLyricsFor(t) {
   L.loading = false; L.idx = -1;
   renderLyricBoxes();
   updateLyricsActive(true);
+  loadTranslation(false);
 }
+// Traducción al español: se muestra debajo de cada línea de la letra
+async function loadTranslation(manual) {
+  const tok = ++L.trTok, id = L.id;
+  L.tr = null;
+  if (!S.lyrTr || !hasLyrics() || !api.translateLyrics) { renderLyricBoxes(); updateLyricsActive(true); return; }
+  const lines = L.synced ? L.synced.map((l) => l.text || '') : L.plain.split(/\r?\n/);
+  try {
+    const r = await api.translateLyrics({ lines });
+    if (tok !== L.trTok || id !== L.id) return;
+    if (r && r.same) { if (manual) toast('Esta letra ya está en español'); }
+    else if (r && Array.isArray(r.lines) && r.lines.length === lines.length) { L.tr = r.lines; if (manual) toast('Letra traducida al español'); }
+    else if (manual) toast('No se pudo traducir esta letra');
+  } catch { if (tok === L.trTok && manual) toast('No se pudo traducir (revisa tu internet)'); }
+  if (tok !== L.trTok || id !== L.id) return;
+  renderLyricBoxes(); updateLyricsActive(true);
+}
+function toggleTranslate() {
+  if (P.qi < 0 || !hasLyrics()) { toast('Esta canción no tiene letra para traducir'); return; }
+  S.lyrTr = !S.lyrTr; save('lyrTr');
+  $$('.tr-btn').forEach((b) => b.classList.toggle('on', !!S.lyrTr));
+  if (S.lyrTr) toast('Traduciendo al español…');
+  loadTranslation(true);
+}
+const trLine = (i) => (L.tr && L.tr[i] && L.tr[i].trim() ? h('span', { class: 'tr' }, L.tr[i]) : null);
 function lyricsContent(box) {
   box.innerHTML = '';
   if (L.synced) {
     box.classList.remove('plain');
-    L.synced.forEach((ln, i) => box.append(h('p', { 'data-i': i }, ln.text || '♪')));
+    L.synced.forEach((ln, i) => box.append(h('p', { 'data-i': i }, ln.text || '♪', trLine(i))));
   } else if (L.plain) {
     box.classList.add('plain');
-    L.plain.split(/\r?\n/).forEach((ln) => box.append(h('p', null, ln || '\u00a0')));
+    L.plain.split(/\r?\n/).forEach((ln, i) => box.append(h('p', null, ln || '\u00a0', trLine(i))));
   } else if (box.classList.contains('lyr-box')) {
     box.classList.add('plain');
     box.append(h('div', { class: 'lyr-empty' }, L.loading ? 'Buscando la letra…' : L.inst ? 'Instrumental ♪' : S.lrclib === false
@@ -1941,7 +2006,7 @@ function renderNow(rp, t) {
   if (heroMode) wrap.append(h('div', { class: 'rp-hero' }, media, head, h('div', { class: 'rp-grow' }), titleRow, artRow));
   else wrap.append(head, media, titleRow, artRow);
   const lyr = h('div', { class: 'lyr-box' });
-  const lyrCard = h('div', { class: 'rp-card lyr-card' }, h('h4', null, 'Letra', h('span', { class: 'lyr-links' }, h('a', { onClick: () => { if (window.LyricShare) window.LyricShare.open(); } }, 'Compartir'), h('a', { onClick: () => openFs() }, 'Ver grande'))), lyr);
+  const lyrCard = h('div', { class: 'rp-card lyr-card' }, h('h4', null, 'Letra', h('span', { class: 'lyr-links' }, h('a', { class: 'tr-btn' + (S.lyrTr ? ' on' : ''), title: 'Traducir la letra al español', onClick: toggleTranslate }, 'Traducir'), h('a', { onClick: () => { if (window.LyricShare) window.LyricShare.open(); } }, 'Compartir'), h('a', { onClick: () => openFs() }, 'Ver grande'))), lyr);
   wrap.append(lyrCard);
   const fmt = [t.codec || t.container, t.bits ? t.bits + '-bit' : '', t.sampleRate ? (t.sampleRate / 1000).toFixed(t.sampleRate % 1000 ? 1 : 0) + ' kHz' : '', t.bitrate ? t.bitrate + ' kbps' : ''].filter(Boolean).join(' • ');
   const kv = [['Álbum', t.album], ['Artista', t.artist], t.year ? ['Año', t.year] : null, t.genre ? ['Género', t.genre] : null, ['Formato', (t.lossless ? 'Sin pérdida • ' : '') + fmt], ['Canvas', canvasOf(t) ? 'Sí' : S.canvasEnabled ? 'No (clic derecho → asignar)' : 'Desactivado']].filter(Boolean);
@@ -1991,6 +2056,7 @@ function renderFs() {
   fs.style.setProperty('--fsc', vivid(t.color, 0.3) || '#222');
   fs.append(h('div', { class: 'fs-bg', style: t.cover ? { backgroundImage: `url("${fileUrl(t.cover)}")` } : { background: t.color || '#222' } }), h('div', { class: 'fs-shade' }),
     h('button', { class: 'fs-close', html: ICON.close, title: 'Cerrar (Esc)', onClick: closeFs }),
+    h('button', { class: 'fs-tr tr-btn' + (S.lyrTr ? ' on' : ''), title: 'Traducir la letra al español', onClick: toggleTranslate }, 'ES'),
     h('button', { class: 'fs-share', html: ICON.send, title: 'Compartir letra', onClick: () => { if (window.LyricShare) window.LyricShare.open(); } }),
     h('div', { class: 'fs-in' },
       h('div', { class: 'fs-left' }, media, h('div', { class: 'fs-meta' }, h('div', { class: 't' }, t.title), h('div', { class: 'a' }, t.artist))),

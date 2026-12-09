@@ -1,0 +1,26 @@
+LocalFy · Sesión 8 — portada de playlist, letras traducidas, letra grande sin efectos
+=====================================================================================
+1) PORTADA DE PLAYLIST
+   - Dentro de una playlist: toca la portada grande, o menú ⋯ → «Cambiar portada…». «Quitar portada personalizada» la restaura.
+   - También en el menú (clic derecho / ⋯) de la playlist en la biblioteca.
+   - Se guarda en la playlist (p.cv) y se sincroniza con tu cuenta (cloudsync.js). Se ve en Inicio, biblioteca y la propia playlist.
+2) TRADUCCIÓN DE LETRAS AL ESPAÑOL
+   - Botón «Traducir» en la tarjeta de letra (y «ES» en la letra grande). Al activarlo, cada línea muestra su traducción debajo.
+   - Queda activado para las siguientes canciones hasta que lo apagues. Si la letra ya está en español, avisa.
+   - src/bridge/translate.js (servicio público de Google Translate, sin clave). Se guarda en el teléfono: cada letra se traduce una vez.
+   - Necesita internet la primera vez. Es un servicio no oficial: si algún día deja de responder, hay que cambiar solo translate.js.
+3) LETRA GRANDE SIN EFECTOS
+   - Sin zoom al abrirla, ni línea que crece, ni desenfoque, ni desvanecido, ni brillo. Solo cambia de color la línea que suena.
+   - Es el final de lyricshare.css. La letra pequeña del panel conserva sus efectos.
+A PROBAR (no se pudo compilar): compilar con GitHub Actions; probar las tres cosas. En iPhone (PWA) la traducción llama directo a translate.googleapis.com; si el navegador la bloquea por CORS, avísame y la paso por el Worker.
+
+LETRAS EN IPHONE (PWA): si no salen letras, casi siempre falta PROXY_URL (GitHub ▸ Settings ▸ Secrets and variables ▸ Actions ▸ Variables).
+   Ahora, sin PROXY_URL, LRCLIB se intenta directo desde el navegador. Deezer (artistas) sigue necesitando el Worker (worker-proxy.js).
+
+LOCALES (canciones del teléfono) — cambios de la Sesión 8b
+ - WRAPPED: ahora cuentan en tu Wrapped y en las Estadísticas semanales. Su historial (clave «loc_…») se queda SOLO en el teléfono:
+   no se sube a Firebase (cloudsync de wrapped.js filtra lo local). Si cambias de cuenta, lo local se conserva.
+   Las escuchas hechas ANTES de esta versión no se recuperan.
+ - DEEZER: las canciones locales ahora también se completan solas (artista, álbum, año, género, pista, portada, foto del artista).
+   Esto SÍ envía el título y el artista a Deezer. Editor → «Rellenar datos con Deezer» busca esa canción al momento y rellena los campos vacíos.
+ - LETRAS: LRCLIB ya funcionaba con las locales; el botón «Buscar en LRCLIB» del editor ahora usa el artista que escribas.
