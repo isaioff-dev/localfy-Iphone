@@ -136,3 +136,21 @@
 #wr-banner small{font-size:12px;opacity:.85}
 #wr-banner button{border:0;border-radius:999px;padding:8px 14px;font:800 13px inherit;font-family:inherit;background:#d5f772;color:#1e1416;cursor:pointer;min-height:36px}
 #wr-banner button[data-a=x]{background:transparent;color:#fff;padding:8px}
+
+/* ===== Wrapped v2: paleta apagada / color del álbum, portadas sueltas, ondas al tocar ===== */
+#wr-stage .wr-s2{background:var(--wr-mid,#241e2b)}
+#wr-stage .wr-s3{background:var(--wr-base,#16131a)}
+#wr-stage .wr-card1{background:var(--wr-ac2,#a9a1b8)}
+#wr-stage .wr-card1 h1{color:var(--wr-base,#16131a)}
+#wr-stage .wr-pk{color:var(--wr-mid,#241e2b)}
+#wrapped .wr-tag b,#wrapped.is-ended #wr-pp,#wrapped .wr-chip.on i{color:#d6cfe0}
+#wrapped .wr-tag b{color:#d6cfe0}
+#wrapped.is-ended #wr-pp{border-color:#d6cfe0}
+#wrapped .wr-chip.on i{background:#d6cfe0}
+#wrapped .wr-chip.on{background:#3a3342}
+#wrapped .wr-chip i{background:#6b6377}
+#wr-seek{accent-color:#a9a1b8}
+#wr-stage .wr-tile{position:absolute;border-radius:16px;overflow:hidden;box-shadow:0 10px 26px rgba(0,0,0,.55);cursor:pointer;will-change:transform}
+#wr-stage .wr-tile img{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none}
+#wr-frame .wr-rip{position:absolute;width:24px;height:24px;margin:-12px 0 0 -12px;border-radius:50%;border:3px solid #d6cfe0;pointer-events:none;z-index:50;animation:wrRip .65s ease-out forwards}
+@keyframes wrRip{from{transform:scale(.3);opacity:.9}to{transform:scale(4.5);opacity:0}}

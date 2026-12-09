@@ -1,0 +1,93 @@
+/* LocalFy · Capa premium (se carga al final: pulido de tipografía, movimiento, profundidad y feedback táctil).
+   Respeta «Efectos visuales» apagados (body.fx-off) y «reducir movimiento». */
+:root{
+  --ease:cubic-bezier(.22,1,.36,1);          /* salida suave, sensación de resorte */
+  --ease-in:cubic-bezier(.4,0,.2,1);
+  --t-fast:.14s; --t-med:.28s;
+  --font:"Plus Jakarta Sans","Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
+  --panel:#121212; --panel2:#181818; --elev:#262626;
+  --green:#1ed760; --green2:#3be477;
+}
+html,body{font-family:var(--font);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
+button,.tile,.row,.nav-item,.lib-item,.chip,.quick-item,.wr-card{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+#main,.lib-list,#rightpanel{overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.22) transparent}
+::-webkit-scrollbar{width:10px;height:10px}
+
+/* ---- Tipografía con jerarquía clara ---- */
+.page-title,.hero-title{font-weight:800;letter-spacing:-.03em}
+.section-head h2{font-size:23px;font-weight:800;letter-spacing:-.025em}
+.section-head a{letter-spacing:.01em;transition:color var(--t-fast)}
+.section-head a:hover{color:#fff}
+.hero-kind{font-weight:700;letter-spacing:.02em}
+.hero-sub,.sub,.time{font-variant-numeric:tabular-nums}
+
+/* ---- Transiciones y feedback al tocar (todo con transform/opacity) ---- */
+.tile,.row,.nav-item,.lib-item,.chip,.quick-item,.btn,.circle-btn,.icon-btn,.play-btn,.big-play,.mini-play,.act-btn,#tabbar button,#mchips button,.wr-card{
+  transition:transform var(--t-med) var(--ease),background-color var(--t-fast) var(--ease-in),color var(--t-fast),opacity var(--t-fast),box-shadow var(--t-med) var(--ease),border-color var(--t-fast)}
+.tile:active,.quick-item:active,.wr-card:active{transform:scale(.97)}
+.row:active,.lib-item:active,.nav-item:active{transform:scale(.985);background:rgba(255,255,255,.12)}
+.btn:active,.chip:active,.circle-btn:active,.icon-btn:active,.act-btn:active,#tabbar button:active,#mchips button:active{transform:scale(.92)}
+.play-btn:active,.big-play:active{transform:scale(.94)}
+
+/* ---- Tarjetas: profundidad y botón verde que aparece como en Spotify ---- */
+.card{border-radius:12px;box-shadow:0 1px 0 rgba(255,255,255,.04) inset}
+.tile{border-radius:10px}
+@media (hover:hover){
+  .tile:hover{background:rgba(255,255,255,.07)}
+  .tile:hover .cover{box-shadow:0 12px 32px rgba(0,0,0,.55)}
+}
+.tile .cover{box-shadow:0 8px 24px rgba(0,0,0,.42);transition:box-shadow var(--t-med) var(--ease),transform var(--t-med) var(--ease)}
+.tile .mini-play,.mini-play{background:var(--green);color:#000;box-shadow:0 8px 18px rgba(0,0,0,.5);transition:opacity .2s,transform .28s var(--ease),background-color .15s}
+.tile .mini-play:hover,.mini-play:hover{transform:scale(1.06);background:var(--green2)}
+.tile .mini-play:active,.mini-play:active{transform:scale(.94)}
+
+/* ---- Portada de álbum/artista/playlist: degradado que se funde con el fondo ---- */
+.hero{background:linear-gradient(180deg,var(--hc) 0%,color-mix(in srgb,var(--hc) 40%,#121212) 78%,#121212 100%);position:relative}
+.hero .cover{box-shadow:0 18px 50px rgba(0,0,0,.6),0 0 0 1px rgba(255,255,255,.04)}
+.home-top{background:linear-gradient(180deg,color-mix(in srgb,var(--hc,#1f5b3f) 70%,#121212) 0%,#121212 100%)}
+.quick-item{border-radius:6px;background:rgba(255,255,255,.1)}
+@media (hover:hover){.quick-item:hover{background:rgba(255,255,255,.2)}}
+
+/* ---- Barra superior y búsqueda ---- */
+#topbar{backdrop-filter:blur(14px) saturate(140%);-webkit-backdrop-filter:blur(14px) saturate(140%)}
+.searchbox{background:#1f1f1f;box-shadow:0 0 0 1px rgba(255,255,255,.04) inset;transition:background-color .2s,border-color .2s,box-shadow .2s}
+.searchbox:focus-within{box-shadow:0 0 0 4px rgba(255,255,255,.08)}
+
+/* ---- Filas de canciones ---- */
+.row{border-radius:6px}
+.row.playing .ttl{color:var(--green);font-weight:700}
+.row .like,.row .more{transition:opacity .15s,transform .25s var(--ease)}
+.like:active,.like-big:active{transform:scale(.8)}
+.like.on,.like-big.on{animation:pxHeart .38s var(--ease)}
+@keyframes pxHeart{0%{transform:scale(.6)}55%{transform:scale(1.28)}100%{transform:scale(1)}}
+
+/* ---- Reproductor: barra con profundidad, play blanco y progreso verde ---- */
+#player{border-top:1px solid rgba(255,255,255,.06);background:linear-gradient(180deg,#0c0c0c,#000)}
+.play-btn{box-shadow:0 4px 14px rgba(0,0,0,.45);transition:transform .25s var(--ease),box-shadow .25s}
+@media (hover:hover){.play-btn:hover{transform:scale(1.08);box-shadow:0 6px 18px rgba(0,0,0,.55)}}
+.slider::-webkit-slider-runnable-track{height:4px;border-radius:3px}
+.slider::-webkit-slider-thumb{box-shadow:0 2px 6px rgba(0,0,0,.5);transition:opacity .15s,transform .15s}
+.slider:active::-webkit-slider-thumb{opacity:1;transform:scale(1.25)}
+.mseek,.mseek .bar{border-radius:2px}
+
+/* ---- Móvil: mini-reproductor de vidrio y barra inferior limpia ---- */
+body.hasq #player{box-shadow:0 8px 24px rgba(0,0,0,.45),0 0 0 1px rgba(255,255,255,.05);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+#tabbar{background:linear-gradient(180deg,rgba(0,0,0,.72),#000 55%);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-top:1px solid rgba(255,255,255,.05);padding-bottom:env(safe-area-inset-bottom,0px)}
+#tabbar button{letter-spacing:.01em;transition:color .2s,transform .25s var(--ease)}
+#tabbar button.on{color:#fff}
+#mchips button,.chip{border-radius:999px;font-weight:600}
+.chip.on,#mchips button.on{background:var(--green);color:#000}
+
+/* ---- Avisos, menús y ventanas ---- */
+#toast{border-radius:999px;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 10px 30px rgba(0,0,0,.5);font-weight:600}
+.ctx,.modal{border-radius:12px;box-shadow:0 16px 48px rgba(0,0,0,.6),0 0 0 1px rgba(255,255,255,.06)}
+.ctx{animation:pxPop .18s var(--ease)}
+.modal{animation:pxPop .26s var(--ease)}
+@keyframes pxPop{from{opacity:0;transform:scale(.96) translateY(6px)}to{opacity:1;transform:none}}
+
+/* ---- Foco accesible ---- */
+button:focus-visible,.tile:focus-visible,.row:focus-visible,input:focus-visible{outline:2px solid #fff;outline-offset:2px}
+
+/* ---- Apagado: sin efectos / reducir movimiento ---- */
+body.fx-off *,body.fx-off *::before,body.fx-off *::after{animation:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition-duration:.01ms!important}}

@@ -482,14 +482,39 @@
   const mk = (tag, cls, parent, css) => { const e = document.createElement(tag); if (cls) e.className = cls; if (css) e.style.cssText = css; if (parent) parent.appendChild(e); return e; };
   const cut = (s, n) => { s = String(s || ''); return s.length > n ? s.slice(0, n - 1).trimEnd() + '…' : s; };
 
+  // ---- Paleta: negros apagados o el color del álbum (si hay varios álbumes, negro apagado)
+  const PAL = { base: '#16131a', mid: '#241e2b', deep: '#1c1722', ac: '#d6cfe0', ac2: '#a9a1b8', e1: '#3a3128', e2: '#4a3f33', e3: '#2e2720', grad: '' };
+  const hx2 = (h) => { const n = parseInt(h.slice(1), 16); return [n >> 16, (n >> 8) & 255, n & 255]; };
+  const rgb2 = (a) => '#' + a.map((v) => Math.round(clamp(v, 0, 255)).toString(16).padStart(2, '0')).join('');
+  const mixc = (a, b, k) => { const A = hx2(a), B = hx2(b); return rgb2(A.map((v, i) => v + (B[i] - v) * k)); };
+  function setPal(raw) {
+    const seen = new Set(), cols = [];
+    const ids = [raw.topSong && raw.topSong.id].concat(raw.coverIds || [], raw.albumTop && raw.albumTop.tid ? [raw.albumTop.tid] : []);
+    for (const id of ids) { const t = id && getTrack(id); const u = trackUrl(t); if (!t || !u || seen.has(u)) continue; seen.add(u); if (/^#[0-9a-f]{6}$/i.test(t.color || '')) cols.push(t.color); }
+    if (cols.length && seen.size < 3) {
+      const t0 = mixc(cols[0], '#555555', 0.25);
+      PAL.base = mixc(t0, '#000000', 0.86); PAL.mid = mixc(t0, '#000000', 0.68); PAL.deep = mixc(t0, '#000000', 0.78);
+      PAL.ac = mixc(t0, '#ffffff', 0.72); PAL.ac2 = mixc(t0, '#ffffff', 0.45);
+    } else Object.assign(PAL, { base: '#16131a', mid: '#241e2b', deep: '#1c1722', ac: '#d6cfe0', ac2: '#a9a1b8' });
+    PAL.e1 = mixc(PAL.mid, '#8a7a5a', 0.22); PAL.e2 = mixc(PAL.mid, '#8a7a5a', 0.34); PAL.e3 = mixc(PAL.base, '#8a7a5a', 0.2);
+    PAL.grad = `linear-gradient(to bottom,${[PAL.base, PAL.mid, PAL.deep, PAL.mid, PAL.base].join(',')})`;
+    GRAD_STOPS = [PAL.base, PAL.mid, PAL.deep, PAL.mid, PAL.base];
+  }
+  function recolor(stage) {
+    const M = {}, add = (h, v) => { const a = hx2(h); M[`rgb(${a[0]}, ${a[1]}, ${a[2]})`] = v; };
+    add('#d4148e', PAL.mid); add('#4e00f9', PAL.deep); add('#2f0199', PAL.deep); add('#1e1416', PAL.base); add('#d5f772', PAL.ac); add('#b2fef5', PAL.ac2);
+    add('#fefefe', PAL.ac); add('#3a2a55', PAL.mid); add('#b98400', PAL.e1); add('#e6b417', PAL.e2); add('#cf9a0b', PAL.e3);
+    stage.querySelectorAll('[style]').forEach((el) => { const st = el.getAttribute('style'); if (st && st.indexOf('rgb(') >= 0) el.setAttribute('style', st.replace(/rgb\(\d+, \d+, \d+\)/g, (m) => M[m] || m)); });
+    [['--wr-base', PAL.base], ['--wr-mid', PAL.mid], ['--wr-ac', PAL.ac], ['--wr-ac2', PAL.ac2]].forEach(([k, v]) => stage.style.setProperty(k, v));
+  }
   function makeGrad(parent, hh) {
     const g = mk('div', 'wr-grad', parent); mk('div', '', g); mk('div', '', g); g._h = hh; return g;
   }
   function updGrad(g, frame) {
     const hh = g._h * 1.5, off = hh * ((frame % 120) / 120);
     const [a, b] = g.children;
-    a.style.cssText = `top:0;height:${hh}px;transform:translateY(${-off}px)`;
-    b.style.cssText = `top:${hh - 1}px;height:${hh}px;transform:translateY(${-off}px)`;
+    a.style.cssText = `top:0;height:${hh}px;background:${PAL.grad};transform:translateY(${-off}px)`;
+    b.style.cssText = `top:${hh - 1}px;height:${hh}px;background:${PAL.grad};transform:translateY(${-off}px)`;
   }
 
   // Portada de respaldo (si la canción no trae imagen)
@@ -509,7 +534,7 @@
   const trackUrl = (t) => (t && t.cover ? (typeof fileUrl === 'function' ? fileUrl(t.cover) : t.cover) : '');
   const findTrack = (id, title, artist) => (id && getTrack(id)) || (S.tracks || []).find((t) => t.title === title && primaryArtist(t.artist) === artist) || null;
 
-  function buildData(raw, prevMin) { return extendData(buildData0(raw, prevMin), raw); }
+  function buildData(raw, prevMin) { setPal(raw); return extendData(buildData0(raw, prevMin), raw); }
   function buildData0(raw, prevMin) {
     const isY = raw.isAnnual;
     const per = isY ? 'del año' : 'del trimestre';
@@ -552,7 +577,7 @@
     const aT = findTrack(raw.topArtist.topTrackId, raw.topArtist.topTrack, raw.topArtist.name);
     return {
       head: (isY ? `${raw.year}` : `Q${raw.q} ${raw.year}`),
-      per, title, rank, faces, songCover, topId: topId || '', topTitle: raw.topSong.title, topArtistName: raw.topSong.artist,
+      per, title, rank, faces, coverPool: covers, songCover, topId: topId || '', topTitle: raw.topSong.title, topArtistName: raw.topSong.artist,
       songTitle: pl >= 100 ? 'Una canción no te soltó\nni un momento' : pl < 30 ? 'Una canción te acompañó\nsin prisa' : 'Una canción te ayudó\na superarlo todo',
       songLine: `Tu canción top ${per} es ${cut(raw.topSong.title, 60)}.`,
       songArtist: `${cut(raw.topSong.artist, 40)} · ${nf(pl)} ${pl === 1 ? 'reproducción' : 'reproducciones'}`,
@@ -569,30 +594,31 @@
   function sceneOpen(stage, d) {
     const s = mk('div', 'wr-scene wr-s1', stage);
     const bg1 = makeGrad(s, SH);
-    const faces = d.faces.map((src) => {
-      const g = mk('div', 'wr-fg', s);
-      const defs = [{ l: 0, t: 0, tr: 'scaleX(-1)' }, { l: 360, t: 0, tr: '' }, { l: 0, t: 640, tr: 'scale(-1)' }, { l: 360, t: 640, tr: 'scaleY(-1)' }];
-      const imgs = defs.map((q) => { const qd = mk('div', 'wr-quad', g, `left:${q.l}px;top:${q.t}px;transform:${q.tr}`); const im = mk('img', '', qd); im.src = src; im.alt = ''; im.draggable = false; return im; });
-      return { g, imgs };
-    });
+    const pool = d.coverPool && d.coverPool.length ? d.coverPool : d.faces, SZ = 190;
+    const tiles = [];
+    for (let i = 0; i < 12; i++) {
+      const col = i % 3, row = Math.floor(i / 3);
+      const el = mk('div', 'wr-tile', s, `left:${30 + col * (SZ + 45)}px;top:${120 + row * 280 + (col === 1 ? 70 : 0)}px;width:${SZ}px;height:${SZ}px`);
+      el.dataset.tile = i;
+      const im = mk('img', '', el); im.src = pool[(i * 5 + col) % pool.length]; im.alt = ''; im.draggable = false;
+      tiles.push({ el, col, row, rot: (i % 2 ? 1 : -1) * (3 + (i % 4)), bump: 0 });
+    }
+    W.tiles = tiles;
     const circle1 = mk('div', 'wr-circle1', s); const cg = makeGrad(circle1, SH);
     const card = mk('div', 'wr-card1', s); const cardT = mk('h1', '', card);
     cardT.append(document.createTextNode(d.head), document.createElement('br'), document.createTextNode('Wrapped'));
     if (d.head.length > 6) cardT.style.fontSize = '76px';
     return { name: 'Apertura', len: 210, el: s, render(f) {
       updGrad(bg1, f);
-      faces.forEach((o, i) => {
-        const lf = f - 30 * i;
-        if (lf < 0) { o.g.style.display = 'none'; return; }
-        o.g.style.display = '';
-        const p = spring(lf, { mass: 2.5, damping: 1000 });
-        const ox = Math.max(0, interp(p, [0, 1], [SW / 3, -50], false));
-        const oy = Math.max(0, interp(p, [0, 1], [SH / 3, -50], false));
-        o.g.style.clipPath = `inset(${oy}px ${ox}px ${oy}px ${ox}px)`;
-        o.g.style.opacity = clamp(p, 0, 1);
-        const pr = interp(lf, [0, 120], [0, 1]);
-        const tr = `scale(${1.2 + 0.1 * pr}) translateX(${30 * pr}px)`;
-        o.imgs.forEach((im) => { im.style.transform = tr; });
+      tiles.forEach((o, i) => {
+        const lf = f - 7 * i;
+        if (lf < 0) { o.el.style.display = 'none'; return; }
+        o.el.style.display = '';
+        const p = spring(lf, { damping: 12, stiffness: 120 }), cp = clamp(p, 0, 1);
+        const bt = (performance.now() - o.bump) / 1000, bump = bt < 1.2 ? Math.exp(-bt * 4) * Math.sin(bt * 18) * 0.12 : 0;
+        const fy = Math.sin((f + i * 13) / 28) * 9, px = (W.mx || 0) * (10 + o.col * 6), py = (W.my || 0) * (10 + o.row * 4);
+        o.el.style.opacity = clamp(p * 1.4, 0, 1);
+        o.el.style.transform = `translate(${px}px,${fy + py + interp(p, [0, 1], [160, 0], false)}px) rotate(${o.rot * (1.6 - 0.6 * cp) + bump * 40}deg) scale(${interp(p, [0, 1], [0.3, 1], false) + bump})`;
       });
       const lf1 = f - 120;
       if (lf1 < 0) circle1.style.display = 'none'; else {
@@ -797,12 +823,14 @@
     ];
     const hasDisc = raw.topDiscovery && raw.topDiscovery !== '—';
     const disc = hasDisc ? raw.topDiscovery : (raw.topClassic || '—');
+    const pc = (i) => (d.coverPool && (d.coverPool[i] || d.coverPool[0])) || d.songCover;
+    const dp = String(disc).split(' — '), dT = findTrack(null, dp[0], dp[1]);
     d.cards = [
-      { k: 'CANCIÓN #1', big: cut(raw.topSong.title, 28), small: cut(raw.topSong.artist, 30) },
-      { k: 'ARTISTA #1', big: cut(raw.topArtist.name, 24), small: `${nf(raw.topArtist.minutes)} min` },
-      { k: 'HORA PICO', big: d.hour.str, small: d.hour.tag },
-      { k: 'RACHA MÁXIMA', big: `${raw.streakDays} ${raw.streakDays === 1 ? 'día' : 'días'}`, small: 'seguidos' },
-      { k: hasDisc ? 'TU DESCUBRIMIENTO' : 'TU CLÁSICO', big: cut(String(disc).split(' — ')[0], 26), small: cut(String(disc).split(' — ')[1] || '', 28) }
+      { k: 'CANCIÓN #1', big: cut(raw.topSong.title, 28), small: cut(raw.topSong.artist, 30), cover: d.songCover },
+      { k: 'ARTISTA #1', big: cut(raw.topArtist.name, 24), small: `${nf(raw.topArtist.minutes)} min`, cover: d.artist.cover },
+      { k: 'HORA PICO', big: d.hour.str, small: d.hour.tag, cover: pc(1) },
+      { k: 'RACHA MÁXIMA', big: `${raw.streakDays} ${raw.streakDays === 1 ? 'día' : 'días'}`, small: 'seguidos', cover: pc(2) },
+      { k: hasDisc ? 'TU DESCUBRIMIENTO' : 'TU CLÁSICO', big: cut(String(disc).split(' — ')[0], 26), small: cut(String(disc).split(' — ')[1] || '', 28), cover: trackUrl(dT) || pc(0) }
     ];
     d.final = { songs: d.songs.slice(0, 3), artists: (raw.artistRank || []).slice(0, 3).map((a) => cut(a.name, 20)) };
     return d;
@@ -911,9 +939,9 @@
       const el = mk('div', 'wr-hit', clip, `position:absolute;left:235px;top:380px;width:250px;height:360px;border-radius:24px;overflow:hidden;box-shadow:0 6px 18px rgba(0,0,0,.5);background:${COLS[i][0]};color:${COLS[i][1]};pointer-events:auto`);
       el.dataset.card = i;
       const front = mk('div', '', el, 'position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:130px;font-weight:800;opacity:.9'); front.textContent = '?';
-      const back = mk('div', '', el, 'position:absolute;inset:0;padding:26px 18px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:12px');
+      const back = mk('div', '', el, `position:absolute;inset:0;padding:26px 18px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;text-align:center;gap:10px;color:#fff;background:linear-gradient(180deg,rgba(0,0,0,.05) 0%,rgba(0,0,0,.35) 45%,rgba(0,0,0,.88) 100%)${c.cover ? `,url("${c.cover}") center/cover` : ''}`);
       const k = mk('div', '', back, 'font-family:"Space Mono",monospace;font-size:17px;letter-spacing:.06em;font-weight:700;opacity:.85'); k.textContent = c.k;
-      const b = mk('div', '', back, `font-size:${c.big.length > 14 ? 34 : 46}px;font-weight:800;line-height:1.1;word-break:break-word`); b.textContent = c.big;
+      const b = mk('div', '', back, `text-shadow:0 2px 8px rgba(0,0,0,.7);font-size:${c.big.length > 14 ? 30 : 40}px;font-weight:800;line-height:1.1;word-break:break-word`); b.textContent = c.big;
       const sm = mk('div', '', back, 'font-size:22px;font-weight:700;opacity:.85'); sm.textContent = c.small;
       return { el, front, back };
     });
@@ -990,6 +1018,7 @@
     SCENES = []; let acc = 0;
     for (const sc of list) { SCENES.push(acc); acc += sc.len; sc.start = SCENES[SCENES.length - 1]; }
     TOTAL = acc; SCENE_NAMES = list.map((x) => x.name); SCENE_KEYS = L.map((x) => x[0]);
+    recolor(stage);
     return function render(f) {
       let k = list.length - 1; while (k > 0 && f < list[k].start) k--;
       list.forEach((sc, i) => { sc.el.style.display = i === k ? '' : 'none'; });
@@ -1059,15 +1088,25 @@
     if (t && typeof playTracks === 'function') { musicKill(); playTracks([t], 0); toast('Reproduciendo ' + t.title); }
     else toast('Esa canción ya no está en tu biblioteca');
   }
+  function ripple(e) {
+    try {
+      const fr = document.getElementById('wr-frame'), r = fr.getBoundingClientRect();
+      const d = document.createElement('div'); d.className = 'wr-rip'; d.style.left = (e.clientX - r.left) + 'px'; d.style.top = (e.clientY - r.top) + 'px';
+      fr.appendChild(d); setTimeout(() => d.remove(), 700); if (navigator.vibrate) navigator.vibrate(8);
+    } catch { /* ignorar */ }
+  }
   function tapAt(e) {
     if (e.target.closest && e.target.closest('[data-act]')) return;   // los botones dentro de la escena los maneja onClick
+    ripple(e);
+    const tl = e.target.closest && e.target.closest('[data-tile]');
+    if (tl && W.tiles && W.tiles[+tl.dataset.tile]) { W.tiles[+tl.dataset.tile].bump = performance.now(); draw(); return; }
     const hit = e.target.closest && e.target.closest('[data-row],[data-play],[data-card]');
     if (hit && hit.dataset.card != null) { if (W.envScene) { W.envScene.select(Number(hit.dataset.card)); draw(); } return; }
     if (hit && hit.dataset.row != null) { const i = Number(hit.dataset.row); W.rowOpen = W.rowOpen === i ? -1 : i; draw(); return; }
     if (hit) { playById(hit.dataset.play, hit.dataset.t, hit.dataset.a); return; }
     const r = document.getElementById('wr-frame').getBoundingClientRect();
     const fx = (e.clientX - r.left) / r.width;
-    if (fx < 0.3) prevScene(); else if (fx > 0.7) nextScene(); else togglePause();
+    if (fx < 0.3) prevScene(); else if (fx > 0.7) nextScene();
   }
   function bindFrame(frame) {
     let pd = null, holdT = 0;
@@ -1085,6 +1124,7 @@
       if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) { if (dx < 0) nextScene(); else prevScene(); return; }
       tapAt(e);
     });
+    frame.addEventListener('pointermove', (e) => { const r = frame.getBoundingClientRect(); W.mx = ((e.clientX - r.left) / r.width - 0.5) * 2; W.my = ((e.clientY - r.top) / r.height - 0.5) * 2; if (!W.playing) draw(); });
     frame.addEventListener('pointercancel', release);
     frame.addEventListener('contextmenu', (e) => e.preventDefault());
   }
@@ -1158,14 +1198,25 @@
   function musicStart() {
     if (!MU.on || MU.a || !W.open) return;
     try {
-      if (typeof audio !== 'undefined' && audio && !audio.paused) return;          // ya suena otra cosa: no se mezcla
+      if (typeof audio !== 'undefined' && audio && audio.paused === false) return;   // ya suena otra cosa: no se mezcla
       const r = W.raw.topSong, t = findTrack(r.id, r.title, r.artist);
       if (!t || !t.path) return;
       if (!t.remote && !t.local && typeof NEEDS_CONVERT !== 'undefined' && typeof extOf === 'function' && NEEDS_CONVERT.has(extOf(t.path))) return;
-      const a = new Audio(); a.preload = 'auto'; a.loop = true; a.volume = 0; a.src = fileUrl(t.path); MU.a = a;
-      a.addEventListener('loadedmetadata', () => { try { if (a.duration > 90) a.currentTime = Math.min(a.duration * 0.3, a.duration - 60); } catch { /* ignorar */ } }, { once: true });
-      a.addEventListener('error', () => { if (MU.a === a) musicKill(); });
-      musicSync();
+      const a = new Audio(); a.preload = 'auto'; a.volume = 0; MU.a = a; MU.try = 0; MU.fs = -1; MU.looping = false;
+      const urls = [fileUrl(t.path), fileUrl(t.path, true)].filter((u, i, A) => u && A.indexOf(u) === i);
+      const load = () => { const u = urls[MU.try]; if (!u) { musicKill(); return; } a.src = u; a.load(); };
+      const seek = () => { try { const D = a.duration; if (isFinite(D) && D > 0 && MU.fs < 0) { MU.fs = D > 75 ? Math.max(0, Math.min(D * 0.33, D - 45)) : 0; a.currentTime = MU.fs; } } catch { /* ignorar */ } };
+      a.addEventListener('loadedmetadata', seek); a.addEventListener('canplay', seek);
+      a.addEventListener('timeupdate', () => {     // fragmento de ~26 s que se repite con fade
+        if (MU.a !== a || MU.fs < 0 || MU.looping) return;
+        if (a.currentTime > MU.fs + 26) { MU.looping = true; musicFade(0, 500, () => { try { a.currentTime = MU.fs; } catch { /* ignorar */ } musicFade(0.55, 700); MU.looping = false; }); }
+      });
+      a.addEventListener('ended', () => { try { a.currentTime = Math.max(0, MU.fs); a.play(); } catch { /* ignorar */ } });
+      a.addEventListener('error', () => {
+        if (MU.a !== a) return;
+        if (++MU.try < urls.length) { MU.state = ''; load(); musicSync(); } else { musicKill(); try { toast('No pude reproducir el fragmento de fondo'); } catch { /* ignorar */ } }
+      });
+      load(); musicSync();
     } catch { musicKill(); }
   }
   function musicSync() {
@@ -1189,12 +1240,15 @@
   }
 
   // ---------- Compartir la escena actual como imagen (1080×1920) ----------
-  const GRAD_STOPS = ['#92a77d', '#ccd56a', '#e6b417', '#e37e10', '#dc2407', '#470905', '#090416', '#2f0199', '#736bdb', '#adc1d3', '#aecdbf'];
+  let GRAD_STOPS = ['#92a77d', '#ccd56a', '#e6b417', '#e37e10', '#dc2407', '#470905', '#090416', '#2f0199', '#736bdb', '#adc1d3', '#aecdbf'];
   function loadImg(src) {
     return new Promise((res) => {
       if (!src) return res(null);
-      const im = new Image(); im.crossOrigin = 'anonymous';
-      im.onload = () => res(im); im.onerror = () => res(null); im.src = src;
+      const mkImg = (u, cors, bad) => { const im = new Image(); if (cors) im.crossOrigin = 'anonymous'; im.onload = () => res(im); im.onerror = bad; im.src = u; };
+      const plain = () => mkImg(src, false, () => res(null));
+      const anon = () => mkImg(src, true, plain);
+      if (/^data:/i.test(src)) return mkImg(src, false, () => res(null));
+      fetch(src).then((r) => r.blob()).then((b) => mkImg(URL.createObjectURL(b), false, anon)).catch(anon);
     });
   }
   function wrapLines(ctx, text, maxW) {
@@ -1229,17 +1283,17 @@
       [[0, 0, -1, 1], [360, 0, 1, 1], [0, 640, -1, -1], [360, 640, 1, -1]].forEach(([qx, qy, sx, sy]) => {
         ctx.save(); ctx.beginPath(); ctx.rect(qx, qy, 360, 640); ctx.clip(); ctx.translate(qx + 180, qy + 320); ctx.scale(sx, sy); drawCoverSq(ctx, im, -180, -320, 360, 640); ctx.restore();
       });
-      ctx.save(); ctx.shadowColor = 'rgba(0,0,0,.4)'; ctx.shadowBlur = 14; ctx.fillStyle = '#b2fef5'; ctx.fillRect(60, 80, 600, 1120); ctx.restore();
+      ctx.save(); ctx.shadowColor = 'rgba(0,0,0,.4)'; ctx.shadowBlur = 14; ctx.fillStyle = PAL.ac2; ctx.fillRect(60, 80, 600, 1120); ctx.restore();
       const sz = d.head.length > 6 ? 76 : 90;
       text(d.head, 640 - sz * 1.1, sz, '#d21c8c', 800); text('Wrapped', 640 + 4, sz, '#d21c8c', 800);
     } else if (key === 'min') {
-      fill('#d5f772');
-      text(d.per === 'del año' ? 'Este año escuchaste' : 'Este trimestre escuchaste', 170, 46, '#1e1416', 700);
-      text(nf(d.minutes), 260, 200, '#d21c8c', 800); text('minutos', 490, 64, '#1e1416', 800);
-      text(`≈ ${d.hours} horas · ${d.days} días completos`, 610, 34, '#1e1416', 700); text(d.cmp, 690, 40, '#d21c8c', 700);
+      fill(PAL.ac);
+      text(d.per === 'del año' ? 'Este año escuchaste' : 'Este trimestre escuchaste', 170, 46, PAL.base, 700);
+      text(nf(d.minutes), 260, 200, '#d21c8c', 800); text('minutos', 490, 64, PAL.base, 800);
+      text(`≈ ${d.hours} horas · ${d.days} días completos`, 610, 34, PAL.base, 700); text(d.cmp, 690, 40, '#d21c8c', 700);
       circleGrad(360, 1050, 250);
     } else if (key === 'rank') {
-      fill('#d4148e'); text(d.title, 150, 50, '#fff', 700);
+      fill(PAL.mid); text(d.title, 150, 50, '#fff', 700);
       d.rank.forEach((it, i) => {
         const end = SW / 2 - 40 * i, y = 300 + i * 170;
         ctx.fillStyle = BAR_COLORS[i]; rr(-60, y, end + 100, 160, 80); ctx.fill();
@@ -1248,31 +1302,31 @@
         ctx.font = `800 ${cut(it.name, 15).length > 11 ? 24 : 28}px ${SANS}`; ctx.fillText(cut(it.name, 15), x, y + 74);
       });
     } else if (key === 'top5') {
-      fill('#1e1416'); text('Tus canciones top', 110, 52, '#fff', 800);
+      fill(PAL.base); text('Tus canciones top', 110, 52, '#fff', 800);
       const ims = await Promise.all(d.songs.map((x) => get(x.cover)));
       d.songs.forEach((x, i) => {
-        const y = 245 + i * 192; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = BAR_COLORS[i] === '#1e1416' ? '#d4148e' : BAR_COLORS[i];
+        const y = 245 + i * 192; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = BAR_COLORS[i] === PAL.base ? PAL.mid : BAR_COLORS[i];
         ctx.font = `800 76px ${SANS}`; ctx.fillText(String(i + 1), 44 + 28, y + 70);
         ctx.save(); rr(122, y, 140, 140, 10); ctx.clip(); drawCoverSq(ctx, ims[i], 122, y, 140, 140); ctx.restore();
         ctx.textAlign = 'left'; ctx.textBaseline = 'top'; ctx.fillStyle = '#fff'; ctx.font = `800 34px ${SANS}`; ctx.fillText(cut(x.title, 24), 284, y + 28);
         ctx.fillStyle = '#c9bfd6'; ctx.font = `600 23px ${SANS}`; ctx.fillText(`${x.artist} · ${nf(x.plays)} ${x.plays === 1 ? 'vez' : 'veces'}`, 284, y + 78);
       });
     } else if (key === 'artist') {
-      fill('#b2fef5'); text('Tu artista #1', 140, 48, '#d21c8c', 700); circleGrad(360, 510, 250);
+      fill(PAL.ac2); text('Tu artista #1', 140, 48, '#d21c8c', 700); circleGrad(360, 510, 250);
       const im = await get(d.artist.cover); drawCoverSq(ctx, im, 160, 310, 400, 400);
-      const nm = d.artist.name; text(cut(nm, 34), 830, nm.length > 22 ? 46 : nm.length > 14 ? 62 : 80, '#1e1416', 800);
-      text(`${nf(d.artist.min)} min · ${d.artist.share}% de tu tiempo`, 1010, 36, '#1e1416', 700);
+      const nm = d.artist.name; text(cut(nm, 34), 830, nm.length > 22 ? 46 : nm.length > 14 ? 62 : 80, PAL.base, 800);
+      text(`${nf(d.artist.min)} min · ${d.artist.share}% de tu tiempo`, 1010, 36, PAL.base, 700);
       text(`Entre ${nf(d.artist.uniq)} ${d.artist.uniq === 1 ? 'artista' : 'artistas'} distintos`, 1080, 28, '#d21c8c', 700);
     } else if (key === 'hours') {
-      fill('#2f0199'); text(String(d.hour.tag).toUpperCase(), 130, 34, '#d5f772', 800); text(`Tu hora pico: ${d.hour.str}`, 190, 52, '#fff', 700);
-      for (let i = 0; i < 24; i++) { const v = clamp(d.hour.dist[i] || 0, 0, 1), hh = Math.max(6, 420 * v); ctx.fillStyle = i === d.hour.peak ? '#d5f772' : '#b2fef5'; ctx.fillRect(48 + i * 26, 800 - hh, 20, hh); }
+      fill(PAL.deep); text(String(d.hour.tag).toUpperCase(), 130, 34, PAL.ac, 800); text(`Tu hora pico: ${d.hour.str}`, 190, 52, '#fff', 700);
+      for (let i = 0; i < 24; i++) { const v = clamp(d.hour.dist[i] || 0, 0, 1), hh = Math.max(6, 420 * v); ctx.fillStyle = i === d.hour.peak ? PAL.ac : PAL.ac2; ctx.fillRect(48 + i * 26, 800 - hh, 20, hh); }
       ctx.fillStyle = '#c9bfd6'; ctx.font = `700 20px ${SANS}`; ctx.textAlign = 'left'; ctx.textBaseline = 'top';
       [[0, '12 AM'], [6, '6 AM'], [12, '12 PM'], [18, '6 PM']].forEach(([i, t]) => ctx.fillText(t, 48 + i * 26 - 12, 830));
       text(`Racha máxima: ${d.hour.streak} ${d.hour.streak === 1 ? 'día' : 'días'} seguidos`, 930, 40, '#fff', 700);
       text(`${d.hour.weekend}% de tu música fue en fin de semana`, 1000, 30, '#fff', 700); text(`${d.hour.np}% novedades · ${d.hour.cl}% clásicos`, 1060, 30, '#fff', 700);
     } else if (key === 'art5' || key === 'pl') {
-      const L = key === 'art5' ? { bg: '#4e00f9', title: 'Tus artistas top', rows: d.artists5, round: true, rk: ['#d5f772', '#b2fef5', '#ffffff', '#d5f772', '#b2fef5'] }
-        : { bg: '#d4148e', title: 'Tus playlists top', rows: d.playlists, round: false, rk: ['#ffffff', '#d5f772', '#b2fef5', '#ffffff', '#d5f772'] };
+      const L = key === 'art5' ? { bg: PAL.deep, title: 'Tus artistas top', rows: d.artists5, round: true, rk: [PAL.ac, PAL.ac2, '#ffffff', PAL.ac, PAL.ac2] }
+        : { bg: PAL.mid, title: 'Tus playlists top', rows: d.playlists, round: false, rk: ['#ffffff', PAL.ac, PAL.ac2, '#ffffff', PAL.ac] };
       fill(L.bg); text(L.title, 110, 52, '#fff', 800);
       const ims = await Promise.all(L.rows.map((x) => get(x.cover)));
       L.rows.forEach((x, i) => {
@@ -1282,22 +1336,22 @@
         ctx.fillStyle = '#e6dcf3'; ctx.font = `600 23px ${SANS}`; ctx.fillText(x.s, 284, y + 78);
       });
     } else if (key === 'age') {
-      fill('#d5f772'); text('Tu edad musical', 150, 48, '#d21c8c', 700); text(String(d.age.age), 230, 260, '#d21c8c', 800); text('años', 520, 64, '#1e1416', 800);
-      text(`Tu música suena a ${d.age.year}`, 640, 36, '#1e1416', 700); text('Estimación: el año promedio de tus canciones + 16.', 720, 25, '#1e1416', 600, 560); circleGrad(360, 1070, 250);
+      fill(PAL.ac); text('Tu edad musical', 150, 48, '#d21c8c', 700); text(String(d.age.age), 230, 260, '#d21c8c', 800); text('años', 520, 64, PAL.base, 800);
+      text(`Tu música suena a ${d.age.year}`, 640, 36, PAL.base, 700); text('Estimación: el año promedio de tus canciones + 16.', 720, 25, PAL.base, 600, 560); circleGrad(360, 1070, 250);
     } else if (key === 'state') {
-      fill('#2f0199'); text('TU ESTADO SONORO', 110, 34, '#d5f772', 800);
+      fill(PAL.deep); text('TU ESTADO SONORO', 110, 34, PAL.ac, 800);
       const ia = await get(d.faces[0]), ib = await get(d.faces[1] || d.faces[0]);
-      ctx.fillStyle = '#3a2a55'; ctx.fillRect(300, 480, 120, 90);
+      ctx.fillStyle = PAL.mid; ctx.fillRect(300, 480, 120, 90);
       [[205, ia], [515, ib]].forEach(([cx, im]) => {
-        ctx.fillStyle = '#1e1416'; ctx.fillRect(cx - 55, 290, 110, 130);
-        ctx.beginPath(); ctx.arc(cx, 560, 172, 0, Math.PI * 2); ctx.fill(); ctx.strokeStyle = '#d5f772'; ctx.lineWidth = 8; ctx.stroke();
+        ctx.fillStyle = PAL.base; ctx.fillRect(cx - 55, 290, 110, 130);
+        ctx.beginPath(); ctx.arc(cx, 560, 172, 0, Math.PI * 2); ctx.fill(); ctx.strokeStyle = PAL.ac; ctx.lineWidth = 8; ctx.stroke();
         ctx.save(); ctx.beginPath(); ctx.arc(cx, 560, 150, 0, Math.PI * 2); ctx.clip(); drawCoverSq(ctx, im, cx - 150, 410, 300, 300); ctx.restore();
         ctx.strokeStyle = 'rgba(255,255,255,.35)'; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(cx, 560, 150, 0, Math.PI * 2); ctx.stroke();
       });
-      text(d.state.name, 830, 66, '#d5f772', 800); text(d.state.desc, 950, 32, '#fff', 700);
+      text(d.state.name, 830, 66, PAL.ac, 800); text(d.state.desc, 950, 32, '#fff', 700);
     } else if (key === 'quad') {
-      fill('#d4148e'); text('Tu Wrapped en 4', 80, 52, '#fff', 800);
-      const ims = await Promise.all(d.quad.map((q) => get(q.cover))); const cols = ['#d5f772', '#b2fef5', '#ffffff', '#d5f772'];
+      fill(PAL.mid); text('Tu Wrapped en 4', 80, 52, '#fff', 800);
+      const ims = await Promise.all(d.quad.map((q) => get(q.cover))); const cols = [PAL.ac, PAL.ac2, '#ffffff', PAL.ac];
       d.quad.forEach((q, i) => {
         const x = i % 2 ? 370 : 40, y = i < 2 ? 190 : 650;
         ctx.save(); ctx.shadowColor = 'rgba(0,0,0,.5)'; ctx.shadowBlur = 8; ctx.fillStyle = '#000'; ctx.fillRect(x, y, 310, 310); ctx.restore(); drawCoverSq(ctx, ims[i], x, y, 310, 310);
@@ -1305,24 +1359,26 @@
         ctx.fillStyle = '#fff'; ctx.font = `800 30px ${SANS}`; ctx.fillText(cut(q.n, 19), x, y + 356);
       });
     } else if (key === 'env') {
-      fill('#1e1416'); text('Tus cartas', 90, 52, '#fff', 800);
-      const COLS = [['#d4148e', '#ffffff'], ['#4e00f9', '#ffffff'], ['#d5f772', '#1e1416'], ['#b2fef5', '#1e1416'], ['#fefefe', '#1e1416']];
+      fill(PAL.base); text('Tus cartas', 90, 52, '#fff', 800);
+      const COLS = [[PAL.mid, '#ffffff'], [PAL.deep, '#ffffff'], [PAL.ac, PAL.base], [PAL.ac2, PAL.base], ['#fefefe', PAL.base]];
+      const cims = await Promise.all(d.cards.map((c) => get(c.cover)));
       d.cards.forEach((c, i) => {
         const x = i === 4 ? 200 : (i % 2 ? 380 : 40), y = 200 + Math.floor(i / 2) * 340, w = 300, hh = 310;
-        ctx.fillStyle = COLS[i][0]; rr(x, y, w, hh, 22); ctx.fill();
-        ctx.fillStyle = COLS[i][1]; ctx.globalAlpha = 0.85; ctx.font = `700 18px ${SANS}`; ctx.textAlign = 'center'; ctx.textBaseline = 'top'; ctx.fillText(c.k, x + w / 2, y + 28); ctx.globalAlpha = 1;
+        ctx.fillStyle = PAL.mid; rr(x, y, w, hh, 22); ctx.fill();
+        ctx.save(); rr(x, y, w, hh, 22); ctx.clip(); if (cims[i]) drawCoverSq(ctx, cims[i], x, y, w, hh); ctx.fillStyle = 'rgba(0,0,0,.5)'; ctx.fillRect(x, y, w, hh); ctx.restore();
+        ctx.fillStyle = '#fff'; ctx.globalAlpha = 0.85; ctx.font = `700 18px ${SANS}`; ctx.textAlign = 'center'; ctx.textBaseline = 'top'; ctx.fillText(c.k, x + w / 2, y + 28); ctx.globalAlpha = 1;
         ctx.font = `800 ${c.big.length > 14 ? 32 : 42}px ${SANS}`; let yy = y + 90; for (const ln of wrapLines(ctx, c.big, w - 40).slice(0, 3)) { ctx.fillText(ln, x + w / 2, yy); yy += (c.big.length > 14 ? 38 : 48); }
         ctx.globalAlpha = 0.85; ctx.font = `700 22px ${SANS}`; ctx.fillText(cut(c.small, 26), x + w / 2, y + hh - 52); ctx.globalAlpha = 1;
       });
     } else if (key === 'final') {
-      const gd = ctx.createLinearGradient(0, 0, SW * 0.6, SH); gd.addColorStop(0, '#4e00f9'); gd.addColorStop(1, '#d4148e'); ctx.fillStyle = gd; ctx.fillRect(0, 0, SW, SH);
-      text(`Wrapped ${d.head}`, 90, 64, '#d5f772', 800); text(`${nf(d.minutes)} minutos`, 200, 72, '#fff', 800); text(`≈ ${d.hours} horas`, 295, 32, '#e6dcf3', 700);
-      ctx.textAlign = 'left'; ctx.textBaseline = 'top'; ctx.fillStyle = '#d5f772'; ctx.font = `800 24px ${SANS}`; ctx.fillText('CANCIONES TOP', 60, 410); ctx.fillText('ARTISTAS TOP', 380, 410);
+      const gd = ctx.createLinearGradient(0, 0, SW * 0.6, SH); gd.addColorStop(0, PAL.deep); gd.addColorStop(1, PAL.mid); ctx.fillStyle = gd; ctx.fillRect(0, 0, SW, SH);
+      text(`Wrapped ${d.head}`, 90, 64, PAL.ac, 800); text(`${nf(d.minutes)} minutos`, 200, 72, '#fff', 800); text(`≈ ${d.hours} horas`, 295, 32, '#e6dcf3', 700);
+      ctx.textAlign = 'left'; ctx.textBaseline = 'top'; ctx.fillStyle = PAL.ac; ctx.font = `800 24px ${SANS}`; ctx.fillText('CANCIONES TOP', 60, 410); ctx.fillText('ARTISTAS TOP', 380, 410);
       ctx.fillStyle = '#fff'; ctx.font = `700 28px ${SANS}`;
       d.final.songs.forEach((x, i) => ctx.fillText(`${i + 1}. ${cut(x.title, 16)}`, 60, 460 + i * 52)); d.final.artists.forEach((x, i) => ctx.fillText(`${i + 1}. ${cut(x, 16)}`, 380, 460 + i * 52));
       let yy = 700; for (const ln of [`Hora pico: ${d.hour.str}`, `Racha máxima: ${d.hour.streak} ${d.hour.streak === 1 ? 'día' : 'días'}`, d.age ? `Edad musical: ${d.age.age} años` : '', `Estado sonoro: ${d.state.name}`].filter(Boolean)) { yy = text(ln, yy, 30, '#fff', 700) + 14; }
     } else {
-      fill('#4e00f9'); ctx.save(); ctx.translate(0, -100); circleGrad(360, 740, 250);
+      fill(PAL.deep); ctx.save(); ctx.translate(0, -100); circleGrad(360, 740, 250);
       const im = await get(d.songCover); drawCoverSq(ctx, im, 160, 540, 400, 400);
       text(d.songArtist, 1030, 25, '#fff', 700); text(d.songLine, 1100, 38, '#fff', 700); ctx.restore();
     }

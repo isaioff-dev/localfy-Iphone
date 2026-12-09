@@ -1,0 +1,9 @@
+WRAPPED V2 (cambia solo web/wrapped.js y web/wrapped.css; hay una copia para iPhone y otra para Android)
+- Apertura: 12 portadas sueltas y bien separadas (ya no los espejos raros). Entran con rebote, flotan, siguen el dedo (parallax) y se tocan para que "salten".
+- Colores: negros apagados; si tu top tiene 1-2 álbumes, el fondo toma el color de ese álbum (oscurecido). Con 3+ álbumes: negro apagado.
+- Sobre de cartas y tarjeta PNG: cada carta lleva la foto de su canción/artista/álbum.
+- Las imágenes del PNG ya no se pierden (carga por fetch, luego CORS, luego directa).
+- Música de fondo: fragmento de ~26 s de tu canción #1 (desde el 33% de la canción) que se repite con fade; si falla la URL reintenta con enlace directo y avisa con un aviso si no puede.
+- Interactivo: onda + vibración al tocar, el centro ya no pausa (se pausa manteniendo o con el botón).
+
+PREMIUM (nuevo): web/premium.css + web/premium.js, enlazados al final de index.html. Tipografía Plus Jakarta, curvas de movimiento suaves, feedback al tocar, botón verde en tarjetas, héroes con degradado que se funde, mini-reproductor y barra inferior de vidrio, avisos y menús con animación, vibración suave en Android. Para quitarlo: borra las 2 líneas de premium en index.html.
