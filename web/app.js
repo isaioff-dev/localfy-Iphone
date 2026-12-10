@@ -2124,6 +2124,8 @@ function openSettings() {
       api.localAddSongs ? h('button', { class: 'btn green sm', html: ICON.plus + '<span>Añadir canciones del teléfono</span>', onClick: addLocalSongs }) : null,
       h('button', { class: 'btn green sm', html: ICON.plus + '<span>Agregar carpeta</span>', onClick: async () => { S.folders = await api.addFolders(); render(); } }),
       h('button', { class: 'btn ghost sm', html: ICON.refresh + '<span>Volver a leer</span>', onClick: () => { api.rescan(); toast('Leyendo tu música…'); } })));
+    // ----- Sonido -----
+    body.append(h('div', { class: 'sec-t', style: { marginTop: '18px' } }, 'Sonido'), h('button', { class: 'btn green sm', html: '<span>Ecualizador</span>', onClick: () => { $('#modalRoot').innerHTML = ''; window.LFEQ && window.LFEQ.open(); } }));
     // ----- Tigris -----
     body.append(h('div', { class: 'sec-t', style: { marginTop: '18px' } }, 'Música en Tigris'));
     const bv = S.b2 || {};

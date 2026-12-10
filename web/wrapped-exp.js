@@ -90,7 +90,8 @@
   }
   function stopSnip() { if (P.a) P.a.stop(); }
   function duck(on) { if (P.bg && P.bg.tid) P.bg.ramp(on ? .05 : .3, 400); }
-  function snip(tid) {
+  function snip(tid) { try { return snip0(tid); } catch (e) { console.error(e); try { duck(false); } catch { /* ignorar */ } return false; } }
+  function snip0(tid) {
     if (!P.a) return false;
     try { if (typeof audio !== 'undefined' && audio && audio.paused === false) { audio.pause(); X.resume = true; } } catch { /* ignorar */ }
     duck(true);
@@ -127,17 +128,21 @@
     const b = X.cta;
     if (!label) { b.classList.remove('show'); b.onclick = null; return; }
     b.textContent = label; b.classList.toggle('ghost', !!ghost); b.classList.remove('show'); void b.offsetWidth; b.classList.add('show');
-    b.onclick = () => { vib(8); fn && fn(); };
+    b.onclick = () => { vib(8); try { fn && fn(); } catch (e) { console.error(e); } };
   }
   function countTo(el, to, ms, fmt, done) {
     const t0 = performance.now(); fmt = fmt || ((v) => nf(Math.round(v)));
+    let fin = false;
+    const end = () => { if (fin) return; fin = true; if (!X) return; try { el.textContent = fmt(to); } catch { /* ignorar */ } if (done) { try { done(); } catch (e) { console.error(e); } } };
     const step = (now) => {
+      if (fin) return;
       if (!X || !el.isConnected) return;
       const k = clamp((now - t0) / ms, 0, 1), e = k === 1 ? 1 : 1 - Math.pow(2, -10 * k);
       el.textContent = fmt(to * e);
-      if (k < 1) requestAnimationFrame(step); else if (done) done();
+      if (k < 1) requestAnimationFrame(step); else end();
     };
     requestAnimationFrame(step);
+    setTimeout(end, ms + 700);   // si el aparato frena la animación, igual se sigue
   }
   function burst(urls) {
     const L = X.burst; if (!L) return;
@@ -203,7 +208,7 @@
       <p class="wx-lead" data-a>Esto no es una presentación.<br>Aquí juegas, adivinas y escuchas tu año.</p></div>`;
     hasA(el); setBg(top, r.topSong && r.topSong.color, r.topSong && r.topSong.title);
     cta('Empezar', () => {
-      if (!P.bg && MU.on) { P.bg = makeFrag(); P.bg.play(r.topSong.id, { secs: 26, vol: .3, loop: true }); }
+      try { if (!P.bg && MU.on) { P.bg = makeFrag(); P.bg.play(r.topSong.id, { secs: 26, vol: .3, loop: true }); } } catch (e) { console.error(e); }
       next();
     });
   }
@@ -223,8 +228,10 @@
       res.classList.add('show');
       const n = $('#wx-n', res);
       countTo(n, o.actual, 1900, o.numFmt, () => {
-        score(ok); $('.wx-wait', res).innerHTML = o.sub(ok);
-        verdict(ok, pick(ok ? OKS : NOS, Math.random), ok ? '' : o.missTxt, cov);
+        try {
+          score(ok); $('.wx-wait', res).innerHTML = o.sub(ok);
+          verdict(ok, pick(ok ? OKS : NOS, Math.random), ok ? '' : o.missTxt, cov);
+        } catch (e) { console.error(e); }
         setTimeout(() => cta('Seguir', next), 700);
       });
     };
@@ -262,15 +269,17 @@
     function lock() {
       if (sel < 0 || locked) return; locked = true; cta(null);
       const ok = opts[sel].correct, ci = opts.findIndex((x) => x.correct), win = opts[ci];
-      grid.classList.add('done');
-      grid.querySelectorAll('.wx-opt').forEach((b, i) => { b.classList.toggle('win', i === ci); b.classList.toggle('bad', i === sel && !ok); b.classList.remove('sel'); });
-      hint.remove();
-      setBg(win.img, win.color, win.title);
-      score(ok);
-      verdict(ok, pick(ok ? OKS : NOS, Math.random), ok ? '' : o.missTxt, [win.img]);
-      if (snip(win.tid)) grid.querySelectorAll('.wx-opt')[ci].classList.add('play');
-      res.innerHTML = `<div class="wx-rt"><b>${esc(win.title)}</b><span>${esc(win.sub)}</span></div><div class="wx-num sm"><span id="wx-n">0</span><small>${esc(o.unit)}</small></div>`;
-      res.classList.add('show'); countTo($('#wx-n', res), o.value, 1400);
+      try {
+        grid.classList.add('done');
+        grid.querySelectorAll('.wx-opt').forEach((b, i) => { b.classList.toggle('win', i === ci); b.classList.toggle('bad', i === sel && !ok); b.classList.remove('sel'); });
+        hint.remove();
+        setBg(win.img, win.color, win.title);
+        score(ok);
+        verdict(ok, pick(ok ? OKS : NOS, Math.random), ok ? '' : o.missTxt, [win.img]);
+        if (snip(win.tid)) grid.querySelectorAll('.wx-opt')[ci].classList.add('play');
+        res.innerHTML = `<div class="wx-rt"><b>${esc(win.title)}</b><span>${esc(win.sub)}</span></div><div class="wx-num sm"><span id="wx-n">0</span><small>${esc(o.unit)}</small></div>`;
+        res.classList.add('show'); countTo($('#wx-n', res), o.value, 1400);
+      } catch (e) { console.error(e); }
       setTimeout(() => cta('Seguir', next), 900);
     }
   }
@@ -318,8 +327,8 @@
     };
     const reveal = () => {
       shown--; const row = box.children[shown]; row.classList.remove('hid'); row.classList.add('pop'); vib(14);
-      setBg(coverOf(list[shown].id), (T(list[shown].id) || {}).color, list[shown].title);
-      if (shown > 0) cta(`Revelar el #${shown}`, reveal); else { burst(list.map((x) => coverOf(x.id)).filter(Boolean)); if (snip(list[0].id)) row.classList.add('play'); cta('Seguir', next); }
+      try { setBg(coverOf(list[shown].id), (T(list[shown].id) || {}).color, list[shown].title); } catch (e) { console.error(e); }
+      if (shown > 0) cta(`Revelar el #${shown}`, reveal); else { try { burst(list.map((x) => coverOf(x.id)).filter(Boolean)); if (snip(list[0].id)) row.classList.add('play'); } catch (e) { console.error(e); } cta('Seguir', next); }
     };
     cta(`Revelar el #${list.length}`, reveal);
     setBg(coverOf(list[0].id), (T(list[0].id) || {}).color, 'top5');
@@ -371,14 +380,17 @@
     const loop = (now) => { const k = clamp((now - t0) / 1300, 0, 1); hold.style.setProperty('--p', k * 100); if (k >= 1) return fin(); raf = requestAnimationFrame(loop); };
     const fin = () => {
       if (done) return; done = true; cancelAnimationFrame(raf); vib([30, 40, 60]);
-      hold.classList.add('gone'); $('.wx-h', el).innerHTML = 'Tu estado sonoro es';
-      res.innerHTML = `<div class="wx-state">${esc(s.name)}</div><p class="wx-lead">${esc(s.desc)}</p><div class="wx-chips">${chips}</div>`; res.classList.add('show');
-      burst([topA]); X.root.classList.remove('flash'); void X.root.offsetWidth; X.root.classList.add('flash');
+      try {
+        hold.classList.add('gone'); $('.wx-h', el).innerHTML = 'Tu estado sonoro es';
+        res.innerHTML = `<div class="wx-state">${esc(s.name)}</div><p class="wx-lead">${esc(s.desc)}</p><div class="wx-chips">${chips}</div>`; res.classList.add('show');
+        burst([topA]); X.root.classList.remove('flash'); void X.root.offsetWidth; X.root.classList.add('flash');
+      } catch (e) { console.error(e); }
       setTimeout(() => cta('Ver mi resumen', next), 700);
     };
-    const down = (e) => { if (done) return; e.preventDefault(); t0 = performance.now(); hold.classList.add('hold'); cancelAnimationFrame(raf); raf = requestAnimationFrame(loop); vib(6); };
+    const down = (e) => { if (done) return; e.preventDefault(); try { hold.setPointerCapture(e.pointerId); } catch { /* ignorar */ } t0 = performance.now(); hold.classList.add('hold'); cancelAnimationFrame(raf); raf = requestAnimationFrame(loop); vib(6); };
     const up = () => { if (done) return; cancelAnimationFrame(raf); hold.classList.remove('hold'); hold.style.setProperty('--p', 0); };
-    hold.addEventListener('pointerdown', down); ['pointerup', 'pointerleave', 'pointercancel'].forEach((ev) => hold.addEventListener(ev, up));
+    hold.addEventListener('pointerdown', down); ['pointerup', 'pointercancel'].forEach((ev) => hold.addEventListener(ev, up));
+    setTimeout(() => { if (X && X.cur === el && !done) cta('Descubrirlo', fin, true); }, 3500);   // respaldo si el dedo no logra mantener
     hold.addEventListener('contextmenu', (e) => e.preventDefault());
     setBg(topA, null, 'state');
   }
@@ -448,7 +460,8 @@
   }
   function next() { go(X.i + 1); }
   function go(i) {
-    if (!X || X.busy) return;
+    if (!X) return;
+    if (X.busy) { const at = X.i; clearTimeout(X.qT); X.qT = setTimeout(() => { if (X && X.i === at) go(i); }, 250); return; }
     while (i < X.stages.length) {
       stopSnip(); const old = X.cur, el = mk('section', 'wx-st'); X.stage.appendChild(el); X.cur = el; cta(null);
       let ok = true; try { ok = X.stages[i](el) !== false; } catch (e) { console.error(e); ok = false; }
@@ -456,7 +469,7 @@
         X.i = i; X.busy = true; el.classList.add('in'); if (old) { old.classList.add('out'); setTimeout(() => old.remove(), 560); }
         X.seg.querySelectorAll('i').forEach((s, k) => s.classList.toggle('done', k < i)); X.seg.children[i] && X.seg.children[i].classList.add('cur');
         X.seg.querySelectorAll('i').forEach((s, k) => s.classList.toggle('cur', k === i));
-        setTimeout(() => { if (X) X.busy = false; }, 520); X.stage.scrollTop = 0; return;
+        clearTimeout(X.bT); X.bT = setTimeout(() => { if (X) X.busy = false; }, 520); X.stage.scrollTop = 0; return;
       }
       el.remove(); X.cur = old; i++;
     }
@@ -468,6 +481,7 @@
     root.innerHTML = `<div class="wx-bg"></div><div class="wx-fx"><i class="wx-sheen"></i><i class="wx-grain"></i></div>
       <div class="wx-top"><div class="wx-seg" id="wx-seg"></div><div class="wx-hud" id="wx-hud"></div>
         <button class="wx-ib" data-x="mu" aria-label="Música"><svg viewBox="0 0 16 16"><path d="M6 2v8.2A2.8 2.8 0 1 0 7.5 13V5.5L13 4v5.2a2.8 2.8 0 1 0 1.5 2.5V1z"/></svg><u></u></button>
+        <button class="wx-ib" data-x="skip" aria-label="Saltar"><svg viewBox="0 0 16 16"><path d="M5.2 1.8 11.4 8l-6.2 6.2-1.4-1.4L8.6 8 3.8 3.2z"/></svg></button>
         <button class="wx-ib" data-x="close" aria-label="Cerrar"><svg viewBox="0 0 16 16"><path d="M3.5 2.1 8 6.6l4.5-4.5 1.4 1.4L9.4 8l4.5 4.5-1.4 1.4L8 9.4l-4.5 4.5-1.4-1.4L6.6 8 2.1 3.5z"/></svg></button></div>
       <div class="wx-stage" id="wx-stage"></div><div class="wx-burst" id="wx-burst"></div>
       <div class="wx-vd" id="wx-vd"></div><div class="wx-foot"><button class="wx-cta" id="wx-cta"></button></div>`;
@@ -480,6 +494,7 @@
     root.addEventListener('click', (e) => {
       const b = e.target.closest('[data-x]'); if (!b || b.closest('.wx-acts')) return;
       if (b.dataset.x === 'close') ctx.close();
+      else if (b.dataset.x === 'skip') { X.busy = false; if (X.i < X.stages.length - 1) next(); }
       else if (b.dataset.x === 'mu') {
         MU.on = !MU.on; try { localStorage.setItem('lf_wr_music', MU.on ? '1' : '0'); } catch { /* ignorar */ } syncMu();
         if (!MU.on) { if (P.bg) { P.bg.stop(); P.bg = null; } stopSnip(); } else if (X.i > 0 && !P.bg) { P.bg = makeFrag(); P.bg.play(ctx.raw.topSong.id, { secs: 26, vol: .3, loop: true }); }
@@ -501,7 +516,7 @@
     try { if (P.bg) { const b = P.bg; P.bg = null; b.ramp(0, 400, () => { try { b.a.pause(); b.a.removeAttribute('src'); } catch { /* ignorar */ } }); } } catch { /* ignorar */ }
     try { removeEventListener('keydown', X.key, true); DOC.removeEventListener('visibilitychange', X.vis); } catch { /* ignorar */ }
     try { if (X.resume && typeof audio !== 'undefined' && audio && audio.paused) audio.play(); } catch { /* ignorar */ }
-    clearTimeout(X.vdT); X = null;
+    clearTimeout(X.vdT); clearTimeout(X.qT); clearTimeout(X.bT); X = null;
   }
 
   window.WrappedExp = { open, cleanup };

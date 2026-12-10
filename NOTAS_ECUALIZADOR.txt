@@ -1,0 +1,16 @@
+LocalFy · Ecualizador + arreglo del Wrapped
+===========================================
+1) ECUALIZADOR (nuevo)
+   - Dónde: Ajustes ▸ Sonido ▸ «Ecualizador», y botón de ecualizador en el reproductor (versión ancha).
+   - 5 bandas (60 Hz, 230 Hz, 910 Hz, 3,6 kHz, 14 kHz) de -12 a +12 dB, refuerzo de graves, interruptor y 10 ajustes
+     (Plano, Graves, Agudos, Rock, Pop, Electrónica, Hip-hop, Vocal, Clásica, Acústico). Se recuerda al cerrar la app.
+   - ANDROID: usa el ecualizador del sistema (android.media.audiofx) sobre ExoPlayer, así funciona también con la pantalla apagada.
+     Archivos: MediaService.java (cmd «eq»), MediaPlugin.java, AndroidManifest.xml (MODIFY_AUDIO_SETTINGS), web/equalizer.js/.css. versionName 2.5.0.
+     Si el aparato tiene menos de 5 bandas, se reparten las 5 en las que tenga.
+   - IPHONE (PWA): usa Web Audio (filtros) sobre el <audio>. Se crea al activarlo; recarga la canción con CORS para que no quede muda.
+2) WRAPPED QUE SE TRABA (arreglo) - web/wrapped-exp.js
+   El botón de avanzar aparece siempre aunque falle audio/confeti/conteo; el conteo termina solo; los toques durante la transición
+   quedan en cola; «mantén pulsado» captura el dedo y tiene botón «Descubrirlo» a los 3,5 s; nuevo botón > (Saltar) arriba.
+A PROBAR (no se pudo compilar ni probar en teléfono): compilar con GitHub Actions y revisar errores de Java; en Android activar el
+ecualizador con música sonando y subir los graves; en iPhone comprobar que sigue sonando con la pantalla bloqueada tras activar el EQ
+(Safari a veces corta Web Audio en segundo plano: si pasa, avísame). Wrapped: recorrer todas las pantallas.
