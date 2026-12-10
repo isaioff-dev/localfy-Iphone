@@ -208,11 +208,14 @@
 @keyframes wxShakeX{0%,100%{transform:none}20%{transform:translateX(-8px)}45%{transform:translateX(7px)}70%{transform:translateX(-4px)}}
 @keyframes wxMq{from{transform:translateY(0)}to{transform:translateY(-50%)}}
 
-@media (prefers-reduced-motion:reduce){
-  .wx .wx-mtrack,.wx .wx-blob,.wx .wx-sheen,.wx .wx-layer>img{animation:none}
-  .wx .wx-st.in,.wx .wx-st.out{animation-duration:.01s}
-}
+
 @media (min-width:700px){.wx .wx-tc{width:150px;height:150px;margin:-75px 0 0 -75px}.wx .wx-tc.t0{transform:translate(-110px,10px) rotate(-10deg)}.wx .wx-tc.t2{transform:translate(110px,10px) rotate(10deg)}.wx .wx-trio{height:180px}}
 
 .wx.vdon .wx-st:not(.out) .wx-h,.wx.vdon .wx-st:not(.out) .wx-k{visibility:hidden}
 .wx .wx-title{line-height:.96}
+
+/* Respaldo: si algo del sistema apaga las animaciones, todo queda visible igual (el JS pone .wx-static) */
+.wx.wx-static .wx-st.in{opacity:1!important}
+.wx.wx-static .wx-st [data-a],.wx.wx-static .wx-opt,.wx.wx-static .wx-res.show{opacity:1!important;transform:none!important;filter:none!important}
+.wx.wx-static .wx-cta.show{opacity:1!important;transform:none!important;visibility:visible!important}
+.wx.wx-static .wx-vd.show{opacity:1!important}

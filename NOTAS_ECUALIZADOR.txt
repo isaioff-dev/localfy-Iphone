@@ -14,3 +14,9 @@ LocalFy · Ecualizador + arreglo del Wrapped
 A PROBAR (no se pudo compilar ni probar en teléfono): compilar con GitHub Actions y revisar errores de Java; en Android activar el
 ecualizador con música sonando y subir los graves; en iPhone comprobar que sigue sonando con la pantalla bloqueada tras activar el EQ
 (Safari a veces corta Web Audio en segundo plano: si pasa, avísame). Wrapped: recorrer todas las pantallas.
+
+3) WRAPPED SIN ANIMACIONES / SIN MINIJUEGOS (causa encontrada)
+   premium.css apagaba TODAS las animaciones cuando «Efectos visuales» está apagado o el teléfono tiene «Quitar animaciones» / ahorro de batería
+   (reducir movimiento). El Wrapped nuevo muestra textos, botones y minijuegos solo con una animación de entrada, así que quedaban invisibles.
+   Arreglo: premium.css ya no toca #wrapped (siempre se anima), se quitó el bloque de movimiento reducido de wrapped-exp.css y hay un respaldo
+   (.wx-static) que deja todo visible aunque otra cosa apague las animaciones. Archivos: web/premium.css, web/wrapped-exp.css, web/wrapped-exp.js.

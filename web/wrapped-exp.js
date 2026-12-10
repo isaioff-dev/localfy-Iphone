@@ -507,6 +507,7 @@
     X.vis = () => { if (DOC.hidden) { stopSnip(); if (P.bg) P.bg.a.pause(); } else if (P.bg && P.bg.tid) { try { P.bg.a.play(); } catch { /* ignorar */ } } };
     DOC.addEventListener('visibilitychange', X.vis);
     go(0);
+    setTimeout(() => { try { const n = X && X.cur && X.cur.querySelector('[data-a]'); if (n && getComputedStyle(n).animationName === 'none') X.root.classList.add('wx-static'); } catch { /* ignorar */ } }, 150);
     return true;
   }
 

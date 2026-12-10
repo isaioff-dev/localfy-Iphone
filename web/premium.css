@@ -89,5 +89,5 @@ body.hasq #player{box-shadow:0 8px 24px rgba(0,0,0,.45),0 0 0 1px rgba(255,255,2
 button:focus-visible,.tile:focus-visible,.row:focus-visible,input:focus-visible{outline:2px solid #fff;outline-offset:2px}
 
 /* ---- Apagado: sin efectos / reducir movimiento ---- */
-body.fx-off *,body.fx-off *::before,body.fx-off *::after{animation:none!important}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition-duration:.01ms!important}}
+body.fx-off :not(#wrapped):not(#wrapped *),body.fx-off :not(#wrapped):not(#wrapped *)::before,body.fx-off :not(#wrapped):not(#wrapped *)::after{animation:none!important}
+@media (prefers-reduced-motion:reduce){:not(#wrapped):not(#wrapped *),:not(#wrapped):not(#wrapped *)::before,:not(#wrapped):not(#wrapped *)::after{animation:none!important;transition-duration:.01ms!important}}   /* el Wrapped siempre se mueve */
